@@ -13,23 +13,23 @@ body{font-family:'Segoe UI','Helvetica Neue',sans-serif;background:linear-gradie
 
 .vault-container{max-width:560px;margin:0 auto;}
 
-.vault-header{text-align:center;margin-bottom:2rem;animation:slideDown .6s cubic-bezier(.4,.0,.2,1);}
-.vault-icon{font-size:48px;margin-bottom:8px;display:inline-block;animation:rotate 3s linear infinite;}
-@keyframes rotate{from{transform:rotate(0deg);} to{transform:rotate(360deg);}}
+.vault-header{text-align:center;margin-bottom:2rem;}
+.vault-icon{font-size:48px;margin-bottom:8px;display:inline-block;}
 h1{font-size:28px;font-weight:600;margin-bottom:4px;background:linear-gradient(135deg,#58a6ff,#d946a6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
 .subtitle{font-size:13px;color:#7d8590;}
 
+.info-banner{background:rgba(35,134,54,.1);border:1px solid rgba(35,134,54,.3);border-radius:12px;padding:14px 16px;margin-bottom:1.6rem;font-size:12px;color:#7d8590;line-height:1.6;}
+.info-banner b{color:#e6edf3;}
+
 .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:2rem;}
-.app-card{background:rgba(22,27,34,.8);border:1.5px solid #30363d;border-radius:12px;padding:14px;backdrop-filter:blur(10px);transition:all .3s cubic-bezier(.4,.0,.2,1);}
-.app-card:hover{background:rgba(22,27,34,.95);border-color:#58a6ff;transform:translateY(-2px);}
+.app-card{background:rgba(22,27,34,.8);border:1.5px solid #30363d;border-radius:12px;padding:14px;}
 .app-card.empty{opacity:.5;}
 
 .app-name{font-size:12px;font-weight:600;color:#7d8590;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
 .app-emoji{font-size:20px;margin-bottom:4px;}
 .app-status{font-size:11px;color:#e6edf3;display:flex;align-items:center;gap:5px;}
-.app-status.has-data .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#238636;animation:pulse 2s ease-in-out infinite;}
+.app-status.has-data .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#238636;}
 .app-status.no-data .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#7d8590;}
-@keyframes pulse{0%,100%{opacity:.6;} 50%{opacity:1;}}
 
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:2rem;}
 .action-btn{padding:16px;background:linear-gradient(135deg,#238636,#1a7f37);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;gap:6px;}
@@ -38,52 +38,56 @@ h1{font-size:28px;font-weight:600;margin-bottom:4px;background:linear-gradient(1
 .action-btn.danger{background:linear-gradient(135deg,#da3633,#a01611);}
 .action-btn.pink{background:linear-gradient(135deg,#d946a6,#b81d6d);grid-column:1/3;}
 
-.info-panel{background:rgba(13,17,23,.6);border:1px solid #30363d;border-radius:12px;padding:16px;margin-bottom:2rem;backdrop-filter:blur(10px);}
+.info-panel{background:rgba(13,17,23,.6);border:1px solid #30363d;border-radius:12px;padding:16px;margin-bottom:2rem;}
 .info-title{font-size:12px;font-weight:600;color:#7d8590;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;}
 .info-item{font-size:12px;color:#e6edf3;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
 .info-value{color:#58a6ff;font-weight:600;}
 
-.drive-section{background:rgba(25,103,210,.08);border:1px solid rgba(25,103,210,.2);border-radius:12px;padding:14px;margin-bottom:2rem;}
-.drive-label{font-size:11px;font-weight:600;color:#58a6ff;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;}
-.drive-desc{font-size:12px;color:#7d8590;line-height:1.6;margin-bottom:10px;}
-.drive-link{display:inline-block;color:#58a6ff;text-decoration:none;font-size:12px;font-weight:600;padding:6px 10px;background:rgba(58,166,255,.1);border-radius:6px;border:1px solid rgba(58,166,255,.3);}
-
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .2s;}
 .modal-overlay.active{opacity:1;pointer-events:auto;}
-.modal{background:rgba(22,27,34,.95);border:1px solid #30363d;border-radius:16px;padding:24px;max-width:90%;max-height:85vh;overflow-y:auto;backdrop-filter:blur(20px);}
+.modal{background:rgba(22,27,34,.95);border:1px solid #30363d;border-radius:16px;padding:24px;max-width:90%;max-height:85vh;overflow-y:auto;}
 .modal h2{font-size:18px;font-weight:600;margin-bottom:12px;color:#e6edf3;}
 .modal p{font-size:13px;color:#7d8590;line-height:1.7;margin-bottom:12px;}
 .modal-action{display:flex;gap:10px;margin-top:16px;}
 .modal-btn{flex:1;padding:12px;background:#238636;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
 .modal-btn.cancel{background:#30363d;color:#e6edf3;}
 
-.toast{position:fixed;bottom:24px;right:24px;background:#238636;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:2000;animation:slideUp .3s cubic-bezier(.4,.0,.2,1);box-shadow:0 10px 40px rgba(0,0,0,.3);}
-@keyframes slideUp{from{transform:translateY(100px);opacity:0;} to{transform:translateY(0);opacity:1;}}
-
-.timeline{font-size:12px;color:#7d8590;max-height:150px;overflow-y:auto;background:rgba(13,17,23,.6);border-radius:10px;padding:10px;margin-top:8px;}
-.timeline-item{padding:6px 0;border-bottom:1px solid #30363d;}
-.timeline-item:last-child{border-bottom:none;}
-.timeline-time{color:#58a6ff;font-weight:600;}
+.toast{position:fixed;bottom:24px;right:24px;background:#238636;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:2000;box-shadow:0 10px 40px rgba(0,0,0,.3);}
 
 input[type="file"]{display:none;}
 
-@keyframes slideDown{from{transform:translateY(-20px);opacity:0;} to{transform:translateY(0);opacity:1;}}
-.app-card{animation:slideDown .5s cubic-bezier(.4,.0,.2,1) forwards;}
-.app-card:nth-child(1){animation-delay:.05s;}
-.app-card:nth-child(2){animation-delay:.1s;}
-.app-card:nth-child(3){animation-delay:.15s;}
-.app-card:nth-child(4){animation-delay:.2s;}
-.app-card:nth-child(5){animation-delay:.25s;}
-.app-card:nth-child(6){animation-delay:.3s;}
+#auth-overlay{position:fixed;inset:0;background:linear-gradient(135deg,#0d1117 0%,#16202d 100%);z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;}
+#auth-overlay.hidden{display:none;}
+#auth-overlay .auth-title{font-size:24px;font-weight:700;margin-bottom:8px;color:#e6edf3;}
+#auth-overlay .auth-sub{font-size:13px;color:#7d8590;margin-bottom:24px;max-width:280px;}
+#auth-overlay .auth-btn{display:flex;align-items:center;gap:10px;padding:13px 22px;background:linear-gradient(135deg,#58a6ff,#d946a6);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
+#auth-overlay .auth-err{font-size:12px;color:#f87171;margin-top:14px;max-width:280px;}
+#app-content{display:none;}
+#app-content.ready{display:block;}
 </style>
 </head>
 <body>
 
+<div id="auth-overlay">
+  <div class="auth-title">🔐 Data Vault</div>
+  <div class="auth-sub">Accedi con Google per vedere e scaricare i tuoi dati.</div>
+  <button class="auth-btn" id="google-signin-btn">
+    <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#fff" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.56 2.7-3.87 2.7-6.62z"/><path fill="#fff" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.9v2.33A9 9 0 0 0 9 18z"/><path fill="#fff" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.9A9 9 0 0 0 0 9c0 1.45.35 2.83.9 4.03z"/><path fill="#fff" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .9 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58z"/></svg>
+    Accedi con Google
+  </button>
+  <div class="auth-err" id="auth-err"></div>
+</div>
+
+<div id="app-content">
 <div class="vault-container">
   <div class="vault-header">
     <div class="vault-icon">🔐</div>
     <h1>Data Vault</h1>
-    <div class="subtitle">Sincronizza tutti i tuoi dati in un posto</div>
+    <div class="subtitle">Snapshot di sicurezza dei tuoi dati</div>
+  </div>
+
+  <div class="info-banner">
+    <b>I tuoi dati ora si sincronizzano da soli</b> tra telefono e pc tramite il tuo account Google, non serve più spostarli a mano. Questa pagina serve solo come backup di sicurezza extra, nel caso volessi un file scaricato sul tuo dispositivo.
   </div>
 
   <div class="status-grid" id="apps-grid"></div>
@@ -95,7 +99,7 @@ input[type="file"]{display:none;}
     </button>
     <button class="action-btn" onclick="handleUpload()">
       <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-      Carica
+      Ripristina
     </button>
     <button class="action-btn danger" onclick="showClearModal()">
       <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
@@ -107,219 +111,173 @@ input[type="file"]{display:none;}
     <div class="info-title">📊 Status</div>
     <div class="info-item">
       <span>App con dati:</span>
-      <span class="info-value" id="apps-count">0/6</span>
+      <span class="info-value" id="apps-count">0/8</span>
     </div>
     <div class="info-item">
       <span>Dimensione backup:</span>
       <span class="info-value" id="backup-size">0 KB</span>
     </div>
-    <div class="info-item">
-      <span>Ultimo backup:</span>
-      <span class="info-value" id="last-backup">Mai</span>
-    </div>
-    <div class="info-title" style="margin-top:12px;">📅 Cronologia</div>
-    <div class="timeline" id="timeline"></div>
   </div>
-
-  <div class="drive-section">
-    <div class="drive-label">☁️ Google Drive Sync (opzionale)</div>
-    <div class="drive-desc">Sincronizza automaticamente i tuoi backup su Google Drive per accedervi da qualsiasi dispositivo.</div>
-    <a href="https://drive.google.com" target="_blank" class="drive-link">Imposta su Google Drive →</a>
-  </div>
+</div>
 </div>
 
 <div class="modal-overlay" id="clear-modal">
   <div class="modal">
     <h2>⚠️ Svuota tutti i dati?</h2>
-    <p>Questa azione eliminerà TUTTI i dati dalle 6 app. Assicurati di avere un backup!</p>
+    <p>Questa azione eliminerà TUTTI i dati dalle 8 app su Firestore, per il tuo account. Assicurati di avere scaricato un backup!</p>
     <div class="modal-action">
       <button class="modal-btn cancel" onclick="closeClearModal()">Annulla</button>
-      <button class="modal-btn danger" style="background:#da3633;" onclick="handleClear()">Svuota</button>
+      <button class="modal-btn" style="background:#da3633;" onclick="handleClear()">Svuota</button>
     </div>
   </div>
 </div>
 
 <input type="file" id="file-input" accept=".json" onchange="processFile(event)">
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAZb2LXBIGaU6glFoKt2xo1WdYB9mydAns",
+  authDomain: "miei-obiettivi-ce569.firebaseapp.com",
+  projectId: "miei-obiettivi-ce569",
+  storageBucket: "miei-obiettivi-ce569.firebasestorage.app",
+  messagingSenderId: "456419585687",
+  appId: "1:456419585687:web:955d4766bd09c43e6ec3d2"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const dbFs = getFirestore(fbApp);
+let uid = null;
+
 const APPS = [
-  {key:'me_stesso_v2', name:'Me Stesso', emoji:'🧠'},
-  {key:'allenamento_v1', name:'Palestra', emoji:'💪'},
-  {key:'relazioni_app_v1', name:'Relazioni', emoji:'🌱'},
-  {key:'cantina_v1', name:'Cantina', emoji:'🍷'},
-  {key:'studio_vino_v1', name:'Studio Vino', emoji:'🍇'},
-  {key:'studio_xp_v1', name:'Studio XP', emoji:'⚡'},
+  {docId:'agenda', name:'Agenda', emoji:'🗓️'},
+  {docId:'allenamento', name:'Palestra', emoji:'💪'},
+  {docId:'universita', name:'Università', emoji:'🎓'},
+  {docId:'lavoro', name:'Lavoro', emoji:'💼'},
+  {docId:'relazioni', name:'Relazioni', emoji:'🌱'},
+  {docId:'me_stesso', name:'Me Stesso', emoji:'🧠'},
+  {docId:'studio_vino', name:'Studio Vino', emoji:'🍷'},
+  {docId:'studio_xp', name:'Studio XP', emoji:'⚡'},
+  {docId:'jmix', name:'Jmix', emoji:'📚'},
 ];
 
-let backupHistory = [];
-
-function loadHistory(){
-  const h = localStorage.getItem('vault_history');
-  backupHistory = h ? JSON.parse(h) : [];
-}
-
-function saveHistory(){
-  localStorage.setItem('vault_history', JSON.stringify(backupHistory.slice(-20)));
-}
-
-function addToHistory(action, size){
-  backupHistory.push({ts:Date.now(), action, size});
-  saveHistory();
-  renderTimeline();
-}
-
-function getAppData(){
-  const data = {};
-  APPS.forEach(app => {
-    const val = localStorage.getItem(app.key);
-    if(val) data[app.key] = val;
+document.getElementById("google-signin-btn").addEventListener("click", () => {
+  document.getElementById("auth-err").textContent = "";
+  signInWithPopup(auth, new GoogleAuthProvider()).catch(err => {
+    document.getElementById("auth-err").textContent = "Accesso non riuscito. Riprova.";
+    console.error(err);
   });
-  return data;
+});
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    uid = user.uid;
+    document.getElementById("auth-overlay").classList.add("hidden");
+    document.getElementById("app-content").classList.add("ready");
+    render();
+  } else {
+    uid = null;
+    document.getElementById("auth-overlay").classList.remove("hidden");
+    document.getElementById("app-content").classList.remove("ready");
+  }
+});
+
+async function getAllData(){
+  const data = {};
+  for(const app of APPS){
+    try{
+      const snap = await getDoc(doc(dbFs,"users",uid,"apps",app.docId));
+      if(snap.exists()) data[app.docId] = snap.data();
+    }catch(e){ console.error(app.docId, e); }
+  }
+  return { timestamp: Date.now(), backupVersion: "2.0", data };
 }
 
-function getAllData(){
-  return {
-    timestamp: Date.now(),
-    backupVersion: '1.0',
-    data: getAppData()
-  };
-}
-
-function handleDownload(){
-  const backup = getAllData();
+async function handleDownload(){
+  const backup = await getAllData();
   const json = JSON.stringify(backup, null, 2);
-  const blob = new Blob([json], {type:'application/json'});
+  const blob = new Blob([json], {type:"application/json"});
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
-  a.download = `vault-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.download = `vault-backup-${new Date().toISOString().split("T")[0]}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  
-  const size = (blob.size / 1024).toFixed(1);
-  addToHistory('Downloaded', size);
-  showToast(`✓ Backup scaricato (${size} KB)`);
-  render();
+  showToast(`✓ Backup scaricato (${(blob.size/1024).toFixed(1)} KB)`);
 }
 
 function handleUpload(){
-  document.getElementById('file-input').click();
+  document.getElementById("file-input").click();
 }
 
 function processFile(event){
   const file = event.target.files[0];
   if(!file) return;
-  
   const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
+  reader.onload = async (e) => {
+    try{
       const backup = JSON.parse(e.target.result);
-      if(!backup.data || backup.backupVersion !== '1.0'){
-        showToast('❌ File non valido');
-        return;
+      if(!backup.data){ showToast("❌ File non valido"); return; }
+      for(const [docId, value] of Object.entries(backup.data)){
+        await setDoc(doc(dbFs,"users",uid,"apps",docId), value);
       }
-      
-      Object.entries(backup.data).forEach(([key, value]) => {
-        localStorage.setItem(key, value);
-      });
-      
-      const size = (file.size / 1024).toFixed(1);
-      addToHistory('Uploaded', size);
-      showToast(`✓ Backup caricato (${size} KB)`);
+      showToast("✓ Backup ripristinato");
       render();
-    } catch(err) {
-      showToast('❌ Errore nel caricamento');
+    }catch(err){
+      console.error(err);
+      showToast("❌ Errore nel caricamento");
     }
   };
   reader.readAsText(file);
-  event.target.value = '';
+  event.target.value = "";
 }
 
-function handleClear(){
-  APPS.forEach(app => localStorage.removeItem(app.key));
+async function handleClear(){
+  for(const app of APPS){
+    try{ await deleteDoc(doc(dbFs,"users",uid,"apps",app.docId)); }catch(e){}
+  }
   closeClearModal();
-  addToHistory('Cleared', '0');
-  showToast('🗑️ Dati svuotati');
+  showToast("🗑️ Dati svuotati");
   render();
 }
 
-function showClearModal(){
-  document.getElementById('clear-modal').classList.add('active');
-}
-
-function closeClearModal(){
-  document.getElementById('clear-modal').classList.remove('active');
-}
+function showClearModal(){ document.getElementById("clear-modal").classList.add("active"); }
+function closeClearModal(){ document.getElementById("clear-modal").classList.remove("active"); }
 
 function showToast(msg){
-  const toast = document.createElement('div');
-  toast.className = 'toast';
+  const toast = document.createElement("div");
+  toast.className = "toast";
   toast.textContent = msg;
   document.body.appendChild(toast);
   setTimeout(() => toast.remove(), 3000);
 }
 
-function renderApps(){
-  const grid = document.getElementById('apps-grid');
-  const data = getAppData();
+async function render(){
+  const grid = document.getElementById("apps-grid");
+  grid.innerHTML = APPS.map(a => `<div class="app-card"><div class="app-emoji">${a.emoji}</div><div class="app-name">${a.name}</div><div class="app-status no-data" id="status-${a.docId}"><span class="dot"></span>...</div></div>`).join("");
+
   let count = 0;
-  
-  grid.innerHTML = APPS.map(app => {
-    const hasData = app.key in data;
+  const backup = await getAllData();
+  for(const app of APPS){
+    const hasData = app.docId in backup.data;
     if(hasData) count++;
-    
-    return `
-      <div class="app-card ${hasData ? '' : 'empty'}">
-        <div class="app-emoji">${app.emoji}</div>
-        <div class="app-name">${app.name}</div>
-        <div class="app-status ${hasData ? 'has-data' : 'no-data'}">
-          <span class="dot"></span>
-          ${hasData ? 'Sincronizzato' : 'Nessun dato'}
-        </div>
-      </div>
-    `;
-  }).join('');
-  
-  document.getElementById('apps-count').textContent = `${count}/6`;
-}
-
-function renderTimeline(){
-  const tl = document.getElementById('timeline');
-  if(backupHistory.length === 0){
-    tl.innerHTML = '<div style="text-align:center;color:#7d8590;font-size:11px;">Nessuna attività</div>';
-    return;
+    const el = document.getElementById(`status-${app.docId}`);
+    if(el){
+      el.className = `app-status ${hasData ? "has-data" : "no-data"}`;
+      el.innerHTML = `<span class="dot"></span>${hasData ? "Con dati" : "Nessun dato"}`;
+    }
   }
-  
-  tl.innerHTML = backupHistory.slice().reverse().map(item => `
-    <div class="timeline-item">
-      <span class="timeline-time">${new Date(item.ts).toLocaleDateString('it-IT')} ${new Date(item.ts).toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'})}</span>
-      — ${item.action} (${item.size} KB)
-    </div>
-  `).join('');
+  document.getElementById("apps-count").textContent = `${count}/${APPS.length}`;
+  document.getElementById("backup-size").textContent = `${(JSON.stringify(backup).length/1024).toFixed(1)} KB`;
 }
 
-function updateInfo(){
-  const data = getAllData();
-  const size = (JSON.stringify(data).length / 1024).toFixed(1);
-  document.getElementById('backup-size').textContent = `${size} KB`;
-  
-  const lastBackup = backupHistory.length > 0 
-    ? new Date(backupHistory[backupHistory.length - 1].ts).toLocaleDateString('it-IT')
-    : 'Mai';
-  document.getElementById('last-backup').textContent = lastBackup;
-}
+Object.assign(window, { handleDownload, handleUpload, processFile, handleClear, showClearModal, closeClearModal });
 
-function render(){
-  renderApps();
-  renderTimeline();
-  updateInfo();
-}
-
-loadHistory();
-render();
-
-document.getElementById('clear-modal').addEventListener('click', (e) => {
-  if(e.target === document.getElementById('clear-modal')) closeClearModal();
+document.getElementById("clear-modal").addEventListener("click", (e) => {
+  if(e.target === document.getElementById("clear-modal")) closeClearModal();
 });
 </script>
 </body>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<title>Agenda</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh;padding-bottom:2.5rem;}
+.page{max-width:480px;margin:0 auto;padding:1.5rem 1.25rem 2rem;}
+h1{font-size:20px;font-weight:500;margin-bottom:4px;}
+.h-sub{font-size:12px;color:#bbb;margin-bottom:1.2rem;}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid #e8e8e4;}
+.card-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+input,textarea,select{width:100%;font-size:16px;padding:11px 13px;border:1px solid #e0e0e0;border-radius:10px;background:#fff;color:#1a1a1a;font-family:inherit;-webkit-appearance:none;margin-bottom:8px;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#bbb;}
+label{display:block;font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.btn{padding:14px;background:#2d6a4f;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:500;cursor:pointer;font-family:inherit;width:100%;-webkit-tap-highlight-color:transparent;}
+.btn:active{opacity:.75;}
+.btn-del{padding:5px 10px;background:none;border:1px solid #fcc;border-radius:8px;font-size:12px;color:#c55;cursor:pointer;font-family:inherit;}
+
+.time-row-grid{display:grid;grid-template-columns:110px 1fr;gap:8px;margin-bottom:4px;}
+
+.item-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0eb;}
+.item-row:last-child{border-bottom:none;}
+.item-check{width:24px;height:24px;border-radius:50%;border:1.5px solid #e0e0e0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.item-check.done{background:#2d6a4f;border-color:#2d6a4f;}
+.item-check.done svg{display:block;}
+.item-check svg{display:none;width:11px;height:11px;stroke:#fff;stroke-width:2.5;fill:none;}
+.item-time{font-size:12px;color:#bbb;min-width:40px;font-variant-numeric:tabular-nums;}
+.item-info{flex:1;}
+.item-text{font-size:14px;}
+.item-text.done{text-decoration:line-through;color:#bbb;}
+.item-cat{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;margin-top:3px;}
+
+.cat-palestra{background:#FBE7DF;color:#7A331B;}
+.cat-corsa{background:#E3EEF8;color:#1E4266;}
+.cat-universita{background:#ECE9F5;color:#3E3560;}
+.cat-lavoro{background:#E1F0EC;color:#1F4A41;}
+.cat-altro{background:#ECECE9;color:#45453F;}
+
+.cat-sel{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+.cat-btn{flex:1;min-width:70px;padding:8px 4px;border:1.5px solid #e0e0e0;border-radius:10px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;background:#fff;color:#888;text-align:center;}
+.cat-btn.active.palestra{background:#FBE7DF;border-color:#D9704F;color:#7A331B;}
+.cat-btn.active.corsa{background:#E3EEF8;border-color:#3E7CB8;color:#1E4266;}
+.cat-btn.active.universita{background:#ECE9F5;border-color:#7A6BA8;color:#3E3560;}
+.cat-btn.active.lavoro{background:#E1F0EC;border-color:#3D8577;color:#1F4A41;}
+.cat-btn.active.altro{background:#ECECE9;border-color:#8B8B85;color:#45453F;}
+
+.empty{text-align:center;font-size:13px;color:#bbb;padding:1.2rem 0;}
+.progress-pill{font-size:11px;font-weight:600;color:#2d6a4f;background:#e8f5e9;padding:3px 10px;border-radius:20px;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 22px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:400;}
+.toast.show{opacity:1;}
+
+#auth-overlay{position:fixed;inset:0;background:#f5f5f0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;}
+#auth-overlay.hidden{display:none;}
+#auth-overlay .auth-title{font-size:22px;font-weight:500;margin-bottom:8px;}
+#auth-overlay .auth-sub{font-size:13px;color:#888;margin-bottom:24px;max-width:280px;}
+#auth-overlay .auth-btn{display:flex;align-items:center;gap:10px;padding:13px 22px;background:#1a1a1a;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;}
+#auth-overlay .auth-btn:active{opacity:.8;}
+#auth-overlay .auth-err{font-size:12px;color:#c55;margin-top:14px;max-width:280px;}
+#app-content{display:none;}
+#app-content.ready{display:block;}
+</style>
+</head>
+<body>
+
+<div id="auth-overlay">
+  <div class="auth-title">🗓️ Agenda</div>
+  <div class="auth-sub">Accedi con Google per sincronizzare i tuoi dati tra i dispositivi.</div>
+  <button class="auth-btn" id="google-signin-btn">
+    <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#fff" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.56 2.7-3.87 2.7-6.62z"/><path fill="#fff" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.9v2.33A9 9 0 0 0 9 18z"/><path fill="#fff" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.9A9 9 0 0 0 0 9c0 1.45.35 2.83.9 4.03z"/><path fill="#fff" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .9 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58z"/></svg>
+    Accedi con Google
+  </button>
+  <div class="auth-err" id="auth-err"></div>
+</div>
+
+<div id="app-content">
+<div class="page">
+  <h1>🗓️ Agenda</h1>
+  <div class="h-sub" id="today-label"></div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Oggi</span>
+      <span class="progress-pill" id="today-progress">0/0</span>
+    </div>
+    <div id="today-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span id="tomorrow-title">Pianifica domani</span></div>
+    <div id="tomorrow-list"></div>
+
+    <div class="time-row-grid">
+      <input type="time" id="new-time">
+      <input type="text" id="new-text" placeholder="cosa devi fare">
+    </div>
+    <div class="cat-sel" id="cat-sel"></div>
+    <button class="btn" onclick="addItem()">Aggiungi a domani</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAZb2LXBIGaU6glFoKt2xo1WdYB9mydAns",
+  authDomain: "miei-obiettivi-ce569.firebaseapp.com",
+  projectId: "miei-obiettivi-ce569",
+  storageBucket: "miei-obiettivi-ce569.firebasestorage.app",
+  messagingSenderId: "456419585687",
+  appId: "1:456419585687:web:955d4766bd09c43e6ec3d2"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const dbFs = getFirestore(fbApp);
+let uid = null;
+const APP_DOC = "agenda";
+
+document.getElementById("google-signin-btn").addEventListener("click", () => {
+  document.getElementById("auth-err").textContent = "";
+  signInWithPopup(auth, new GoogleAuthProvider()).catch(err => {
+    document.getElementById("auth-err").textContent = "Accesso non riuscito. Riprova.";
+    console.error(err);
+  });
+});
+
+let DB = { items: [] };
+const CATS = [
+  {key:'palestra', label:'Palestra'},
+  {key:'corsa', label:'Corsa'},
+  {key:'universita', label:'Università'},
+  {key:'lavoro', label:'Lavoro'},
+  {key:'altro', label:'Altro'},
+];
+let selectedCat = 'altro';
+
+async function dbLoad(){
+  try{
+    const snap = await getDoc(doc(dbFs,"users",uid,"apps",APP_DOC));
+    if(snap.exists()) DB = snap.data();
+    if(!DB.items) DB.items = [];
+  }catch(e){ console.error("Caricamento fallito", e); }
+}
+function dbSave(){
+  if(!uid) return;
+  setDoc(doc(dbFs,"users",uid,"apps",APP_DOC), DB).catch(e => console.error("Salvataggio fallito", e));
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    uid = user.uid;
+    await dbLoad();
+    document.getElementById("auth-overlay").classList.add("hidden");
+    document.getElementById("app-content").classList.add("ready");
+    renderCatSel();
+    render();
+  } else {
+    uid = null;
+    document.getElementById("auth-overlay").classList.remove("hidden");
+    document.getElementById("app-content").classList.remove("ready");
+  }
+});
+
+function uid_(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function fmtDate(d){ return d.toISOString().slice(0,10); }
+function todayStr(){ return fmtDate(new Date()); }
+function tomorrowStr(){ const d = new Date(); d.setDate(d.getDate()+1); return fmtDate(d); }
+function esc(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+function showToast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); }
+
+function renderCatSel(){
+  document.getElementById("cat-sel").innerHTML = CATS.map(c =>
+    `<button type="button" class="cat-btn ${c.key===selectedCat?'active '+c.key:''}" onclick="setCat('${c.key}')">${c.label}</button>`
+  ).join("");
+}
+function setCat(key){ selectedCat = key; renderCatSel(); }
+
+function addItem(){
+  const time = document.getElementById("new-time").value;
+  const text = document.getElementById("new-text").value.trim();
+  if(!text) { showToast("Scrivi cosa devi fare"); return; }
+  DB.items.push({id:uid_(), date:tomorrowStr(), time, text, category:selectedCat, done:false});
+  document.getElementById("new-text").value = "";
+  document.getElementById("new-time").value = "";
+  dbSave(); render(); showToast("Aggiunto a domani");
+}
+function toggleDone(id){
+  const it = DB.items.find(x=>x.id===id);
+  if(it){ it.done = !it.done; dbSave(); render(); }
+}
+function delItem(id){
+  DB.items = DB.items.filter(x=>x.id!==id);
+  dbSave(); render();
+}
+
+function renderList(elId, dateStr, checkable){
+  const items = DB.items.filter(i=>i.date===dateStr).sort((a,b)=>(a.time||"99:99").localeCompare(b.time||"99:99"));
+  const el = document.getElementById(elId);
+  if(!items.length){
+    el.innerHTML = `<div class="empty">${checkable ? "Nessun impegno per oggi." : "Nessun impegno ancora per domani."}</div>`;
+    return;
+  }
+  el.innerHTML = items.map(it => `
+    <div class="item-row">
+      ${checkable ? `<button class="item-check ${it.done?'done':''}" onclick="toggleDone('${it.id}')"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></button>` : `<span class="item-time">${it.time || "—"}</span>`}
+      <div class="item-info">
+        <div class="item-text ${it.done?'done':''}">${checkable && it.time ? `<b>${it.time}</b> · ` : ""}${esc(it.text)}</div>
+        <span class="item-cat cat-${it.category}">${CATS.find(c=>c.key===it.category)?.label || it.category}</span>
+      </div>
+      <button class="btn-del" onclick="delItem('${it.id}')">✕</button>
+    </div>`).join("");
+}
+
+function render(){
+  const today = new Date();
+  const days = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
+  const months = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+  document.getElementById("today-label").textContent = `${days[today.getDay()]}, ${today.getDate()} ${months[today.getMonth()]}`;
+
+  renderList("today-list", todayStr(), true);
+  renderList("tomorrow-list", tomorrowStr(), false);
+
+  const todayItems = DB.items.filter(i=>i.date===todayStr());
+  const doneCount = todayItems.filter(i=>i.done).length;
+  document.getElementById("today-progress").textContent = `${doneCount}/${todayItems.length}`;
+
+  const tmr = new Date(); tmr.setDate(tmr.getDate()+1);
+  document.getElementById("tomorrow-title").textContent = `Pianifica ${days[tmr.getDay()].toLowerCase()}`;
+}
+
+Object.assign(window, { setCat, addItem, toggleDone, delItem });
+</script>
+</body>
+</html>

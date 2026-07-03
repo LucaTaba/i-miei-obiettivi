@@ -106,14 +106,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
 
   <div class="quick-actions">
     <div class="quick-title">⚡ Accesso rapido</div>
-    <button class="quick-btn secondary" onclick="openApp('relazioni-app.html')">📝 Registra azione</button>
+    <button class="quick-btn secondary" onclick="openApp('agenda.html')">🗓️ Pianifica domani</button>
     <button class="quick-btn" onclick="openApp('palestra.html')">💪 Log allenamento</button>
     <button class="quick-btn" onclick="openApp('me_stesso.html')">🧠 Rifletti</button>
   </div>
 
   <div style="margin-bottom:1.4rem;">
-    <div style="font-size:11px;font-weight:600;color:#7d8590;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Le tue 9 app</div>
+    <div style="font-size:11px;font-weight:600;color:#7d8590;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Le tue 10 app</div>
     <div class="apps-grid">
+      <a href="agenda.html" class="app-launcher" title="Agenda">
+        <div class="app-emoji">🗓️</div>
+        <div class="app-name">Agenda</div>
+        <div class="app-stat" id="stat-agenda">-</div>
+      </a>
       <a href="relazioni-app.html" class="app-launcher" title="Relazioni">
         <div class="app-emoji">🌱</div>
         <div class="app-name">Relazioni</div>
@@ -186,6 +191,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
   <div class="modal">
     <h2>Come funziona? 💡</h2>
     <div class="modal-links">
+      <a href="agenda.html" class="modal-link">🗓️ Agenda — Pianifica domani, esegui oggi</a>
       <a href="relazioni-app.html" class="modal-link">🌱 Relazioni — Migliora le tue interazioni sociali</a>
       <a href="palestra.html" class="modal-link">💪 Palestra — Traccia i tuoi allenamenti</a>
       <a href="universita.html" class="modal-link">🎓 Università — Esami e sessioni di studio</a>
@@ -249,6 +255,7 @@ const APPS = [
 
 // App su Firestore: {docId, elementId}
 const FIRESTORE_APPS = [
+  {doc:'agenda', id:'agenda'},
   {doc:'allenamento', id:'palestra'},
   {doc:'universita', id:'universita'},
   {doc:'lavoro', id:'lavoro'},
@@ -259,6 +266,10 @@ async function getFirestoreStat(docId){
     const snap = await getDoc(doc(dbFs,"users",uid,"apps",docId));
     if(!snap.exists()) return '-';
     const obj = snap.data();
+    if(docId === 'agenda'){
+      const n = (obj.items||[]).length;
+      return n ? `${n} impegni` : '-';
+    }
     if(docId === 'allenamento'){
       const sessioni = (obj.storia||[]).length + (obj.corse||[]).length;
       return sessioni ? `${sessioni} log` : '-';
