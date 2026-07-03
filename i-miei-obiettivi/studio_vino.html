@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Studio Vino">
+<title>Studio Vino</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh;padding-bottom:5.5rem;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e8e8e4;display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);}
+.nav-btn{flex:1;padding:11px 2px 9px;background:none;border:none;font-family:inherit;font-size:9.5px;color:#bbb;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;-webkit-tap-highlight-color:transparent;}
+.nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.nav-btn.active{color:#6b2d0e;}
+.page{display:none;max-width:480px;margin:0 auto;padding:1.4rem 1.2rem 2rem;}
+.page.active{display:block;}
+h1{font-size:20px;font-weight:600;margin-bottom:1.1rem;}
+.card{background:#fff;border-radius:14px;padding:15px;margin-bottom:11px;border:1px solid #e8e8e4;}
+.card-title{font-size:10.5px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.055em;margin-bottom:11px;}
+input,textarea,select{width:100%;font-size:15px;padding:10px 12px;border:1px solid #e0e0e0;border-radius:10px;background:#fff;color:#1a1a1a;font-family:inherit;-webkit-appearance:none;margin-bottom:8px;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#999;}
+label{display:block;font-size:10.5px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.055em;margin-bottom:5px;}
+.btn{padding:13px;background:#6b2d0e;color:#fff;border:none;border-radius:11px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;width:100%;-webkit-tap-highlight-color:transparent;}
+.btn:active{opacity:.75;}
+.btn-sm{padding:6px 12px;background:none;border:1px solid #e0e0e0;border-radius:8px;font-size:12.5px;color:#888;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn-sm:active{background:#f5f5f0;}
+.btn-del{padding:4px 9px;background:none;border:1px solid #fcc;border-radius:7px;font-size:11.5px;color:#c55;cursor:pointer;font-family:inherit;}
+
+/* BANNER */
+.banner{background:#6b2d0e;color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+.banner-main{font-size:30px;font-weight:600;letter-spacing:-1px;line-height:1;}
+.banner-label{font-size:11px;opacity:.65;margin-top:2px;}
+.banner-right{text-align:right;}
+.banner-sub{font-size:16px;font-weight:600;}
+.banner-sub-label{font-size:11px;opacity:.65;margin-top:2px;}
+
+/* LIVELLO */
+.lv-card{border-radius:14px;padding:18px 20px;margin-bottom:12px;color:#fff;}
+.lv-emoji{font-size:28px;margin-bottom:5px;}
+.lv-nome{font-size:14px;font-weight:600;opacity:.85;margin-bottom:3px;}
+.lv-pts{font-size:36px;font-weight:600;letter-spacing:-1.5px;line-height:1;}
+.lv-sub{font-size:12px;opacity:.6;margin:5px 0 13px;}
+.lv-bar-bg{height:6px;border-radius:3px;overflow:hidden;}
+.lv-bar-fill{height:100%;border-radius:3px;background:rgba(255,255,255,.8);}
+.lv-next{font-size:11px;opacity:.6;margin-bottom:4px;}
+
+/* PROGRESS */
+.prog-bar{height:5px;background:#f0f0eb;border-radius:3px;overflow:hidden;margin:5px 0;}
+.prog-fill{height:100%;background:#6b2d0e;border-radius:3px;transition:width .35s;}
+.prog-fill.green{background:#1e7a45;}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;color:#888;margin-bottom:3px;}
+
+/* SEZIONE ACCORDION */
+.sez-card{background:#fff;border-radius:14px;margin-bottom:9px;border:1px solid #e8e8e4;overflow:hidden;}
+.sez-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 15px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.sez-nome{font-size:15px;font-weight:600;}
+.sez-sub{font-size:11px;color:#bbb;margin-top:2px;}
+.sez-arrow{font-size:14px;color:#bbb;transition:transform .2s;}
+.sez-arrow.open{transform:rotate(90deg);}
+.sez-body{overflow:hidden;transition:max-height .3s ease;}
+
+/* ARGOMENTO ROW */
+.arg-row{display:flex;align-items:center;gap:10px;padding:11px 15px;border-top:1px solid #f5f5f0;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.arg-chk{width:26px;height:26px;border-radius:8px;border:1.5px solid #ddd;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.arg-chk.on{background:#6b2d0e;border-color:#6b2d0e;}
+.arg-chk.on svg{display:block;}
+.arg-chk svg{display:none;width:12px;height:12px;stroke:#fff;stroke-width:2.5;fill:none;}
+.arg-nome{flex:1;font-size:13.5px;line-height:1.4;}
+.arg-nome.done{text-decoration:line-through;color:#bbb;}
+.arg-xp{font-size:11px;color:#bbb;}
+
+/* DEGUSTAZIONE */
+.deg-section{margin-bottom:14px;}
+.deg-section-title{font-size:11px;font-weight:700;color:#6b2d0e;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.deg-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;}
+.deg-chip{padding:6px 12px;border:1.5px solid #e0e0e0;border-radius:20px;font-size:12px;font-weight:500;color:#666;cursor:pointer;background:#fff;-webkit-tap-highlight-color:transparent;}
+.deg-chip.active{background:#fdf3ee;border-color:#6b2d0e;color:#6b2d0e;}
+.voto-row{display:flex;gap:8px;justify-content:center;margin:8px 0;}
+.voto-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid #e0e0e0;background:#fff;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;}
+.voto-btn.active{background:#6b2d0e;border-color:#6b2d0e;color:#fff;}
+
+/* FLASHCARD */
+.fc-card{background:#fff;border-radius:16px;padding:28px 20px;margin-bottom:14px;border:1px solid #e8e8e4;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s;}
+.fc-card:active{transform:scale(.98);}
+.fc-domanda{font-size:16px;font-weight:600;line-height:1.5;margin-bottom:8px;}
+.fc-risposta{font-size:14px;color:#555;line-height:1.6;display:none;}
+.fc-risposta.show{display:block;}
+.fc-hint{font-size:11px;color:#bbb;margin-top:12px;}
+.fc-nav{display:flex;gap:8px;margin-bottom:8px;}
+.fc-btn-ok{flex:1;padding:12px;background:#1e7a45;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.fc-btn-rip{flex:1;padding:12px;background:#f5f5f0;color:#666;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.fc-progress{font-size:12px;color:#888;text-align:center;margin-bottom:8px;}
+
+/* DEGUSTAZIONI LOG */
+.deg-log-item{background:#fff;border-radius:12px;padding:13px 14px;margin-bottom:9px;border:1px solid #e8e8e4;}
+.deg-log-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.deg-log-vino{font-size:14px;font-weight:600;}
+.deg-log-date{font-size:11px;color:#bbb;}
+.deg-voto-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:6px;}
+.voto-5{background:#e8f5e9;color:#2e7d32;}
+.voto-4{background:#e3f2fd;color:#1565c0;}
+.voto-3{background:#fff3e0;color:#e65100;}
+.voto-2{background:#fce4ec;color:#c62828;}
+.voto-1{background:#f3e5f5;color:#6a1b9a;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px;}
+.stat-box{background:#f5f5f0;border-radius:10px;padding:11px;}
+.stat-val{font-size:21px;font-weight:600;color:#6b2d0e;}
+.stat-lbl{font-size:10.5px;color:#888;margin-top:2px;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:flex-end;}
+.modal-bg.hidden{display:none;}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom));width:100%;max-height:92vh;overflow-y:auto;}
+.modal h2{font-size:16px;font-weight:600;margin-bottom:14px;}
+.modal-close{float:right;background:none;border:none;font-size:24px;color:#bbb;cursor:pointer;margin-top:-4px;line-height:1;}
+
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(4px);background:#1a1a1a;color:#fff;padding:9px 20px;border-radius:20px;font-size:13.5px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:500;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.empty{text-align:center;font-size:13px;color:#bbb;padding:1.8rem 0;}
+</style>
+</head>
+<body>
+
+<!-- MODAL DEGUSTAZIONE -->
+<div class="modal-bg hidden" id="modal-deg">
+  <div class="modal">
+    <button class="modal-close" onclick="chiudiModalDeg()">×</button>
+    <h2>🍷 Scheda degustazione</h2>
+
+    <label>Vino degustato</label>
+    <input type="text" id="deg-vino" placeholder="es. Rosso 2022, Spumante Brut...">
+
+    <div class="deg-section">
+      <div class="deg-section-title">👁 Colore</div>
+      <div class="deg-chips" id="deg-colore"></div>
+    </div>
+    <div class="deg-section">
+      <div class="deg-section-title">👃 Naso — profumi principali</div>
+      <div class="deg-chips" id="deg-naso"></div>
+      <input type="text" id="deg-naso-libero" placeholder="Altri profumi..." style="margin-top:4px;">
+    </div>
+    <div class="deg-section">
+      <div class="deg-section-title">👅 Bocca</div>
+      <div class="deg-chips" id="deg-bocca"></div>
+    </div>
+    <div class="deg-section">
+      <div class="deg-section-title">⭐ Voto personale</div>
+      <div class="voto-row" id="deg-voto-row"></div>
+    </div>
+    <label>Note libere</label>
+    <textarea id="deg-note" rows="2" placeholder="Impressioni generali, abbinamenti, cosa hai imparato..."></textarea>
+    <button class="btn" onclick="salvaDegustazione()">Salva scheda</button>
+  </div>
+</div>
+
+<!-- PAGE: HOME -->
+<div class="page active" id="page-home">
+  <h1>Studio Vino 🍷</h1>
+
+  <div class="banner">
+    <div>
+      <div class="banner-main" id="home-xp">0</div>
+      <div class="banner-label">XP totali</div>
+    </div>
+    <div class="banner-right">
+      <div id="home-lv-emoji" style="font-size:22px;"></div>
+      <div class="banner-sub" id="home-lv-nome" style="font-size:13px;"></div>
+      <div class="banner-sub-label" id="home-streak"></div>
+    </div>
+  </div>
+
+  <div class="card" style="background:#fdf3ee;border-color:#e8c4a8;">
+    <div class="prog-label">
+      <span style="font-weight:600;color:#6b2d0e;">Avanzamento studio</span>
+      <span id="home-pct" style="font-weight:700;color:#6b2d0e;">0%</span>
+    </div>
+    <div class="prog-bar" style="height:8px;background:#e8c4a8;">
+      <div class="prog-fill" id="home-prog-fill" style="width:0%;background:#6b2d0e;"></div>
+    </div>
+    <div id="home-ms-count" style="font-size:11px;color:#a06030;margin-top:4px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Accesso rapido</div>
+    <button class="btn" style="margin-bottom:8px;" onclick="goPage('studio',document.getElementById('nav-studio'));renderStudio();">📚 Vai allo studio</button>
+    <button class="btn" style="margin-bottom:8px;background:#1565c0;" onclick="goPage('flashcard',document.getElementById('nav-fc'));initFlashcard();">🃏 Flashcard</button>
+    <button class="btn" style="background:#1a5c2d;" onclick="apriModalDeg()">🍷 Registra degustazione</button>
+  </div>
+
+  <div id="home-daStudiare-box"></div>
+</div>
+
+<!-- PAGE: STUDIO -->
+<div class="page" id="page-studio">
+  <h1>Studio teorico</h1>
+  <div id="studio-content"></div>
+</div>
+
+<!-- PAGE: FLASHCARD -->
+<div class="page" id="page-flashcard">
+  <h1>Flashcard 🃏</h1>
+  <div id="fc-content"></div>
+</div>
+
+<!-- PAGE: DEGUSTAZIONI -->
+<div class="page" id="page-deg">
+  <h1>Degustazioni</h1>
+  <button class="btn" style="margin-bottom:14px;" onclick="apriModalDeg()">+ Nuova scheda</button>
+  <div id="deg-lista"></div>
+</div>
+
+<!-- PAGE: PROGRESSI -->
+<div class="page" id="page-prog">
+  <h1>Progressi</h1>
+  <div id="prog-content"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" id="nav-home" onclick="goPage('home',this);renderHome();">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+  </button>
+  <button class="nav-btn" id="nav-studio" onclick="goPage('studio',this);renderStudio();">
+    <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Studio
+  </button>
+  <button class="nav-btn" id="nav-fc" onclick="goPage('flashcard',this);initFlashcard();">
+    <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 10h8M8 14h4"/></svg>Flashcard
+  </button>
+  <button class="nav-btn" id="nav-deg" onclick="goPage('deg',this);renderDegLista();">
+    <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/></svg>Degusta
+  </button>
+  <button class="nav-btn" id="nav-prog" onclick="goPage('prog',this);renderProgressi();">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Progressi
+  </button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════
+// INDICE STUDIO
+// ═══════════════════════════════════
+const SEZIONI = [
+  {
+    id:'s1', nome:"🌿 Il vigneto e le uve", colore:"#2e7d32",
+    argomenti:[
+      {id:'s1a1', nome:"Cos'è un vitigno e la differenza con varietà e clone", xp:20},
+      {id:'s1a2', nome:"I principali vitigni a bacca rossa italiani (Sangiovese, Nebbiolo, Barbera...)", xp:25},
+      {id:'s1a3', nome:"I principali vitigni a bacca bianca italiani (Pinot grigio, Chardonnay, Verdicchio...)", xp:25},
+      {id:'s1a4', nome:"Cos'è il terroir: suolo, clima, esposizione", xp:20},
+      {id:'s1a5', nome:"Come il suolo influenza il vino (argilloso, calcareo, vulcanico...)", xp:20},
+      {id:'s1a6', nome:"La vendemmia: quando e come si raccoglie l'uva", xp:15},
+      {id:'s1a7', nome:"Maturità fenolica vs zuccherina — perché conta", xp:20},
+      {id:'s1a8', nome:"Potatura e ciclo vegetativo della vite", xp:15},
+      {id:'s1a9', nome:"Resa per ettaro: cosa significa e come influisce sulla qualità", xp:15},
+    ]
+  },
+  {
+    id:'s2', nome:"🍾 Dalla vigna al vino", colore:"#6b2d0e",
+    argomenti:[
+      {id:'s2a1', nome:"Vendemmia, diraspatura e pigiatura — le prime fasi", xp:20},
+      {id:'s2a2', nome:"La fermentazione alcolica: cos'è e come avviene", xp:25},
+      {id:'s2a3', nome:"Il ruolo dei lieviti nella fermentazione", xp:20},
+      {id:'s2a4', nome:"Differenza tra fermentazione in acciaio, legno e cemento", xp:25},
+      {id:'s2a5', nome:"La fermentazione malolattica: cos'è e quando si usa", xp:20},
+      {id:'s2a6', nome:"Affinamento in rovere: barrique vs botte grande", xp:25},
+      {id:'s2a7', nome:"Come il legno cambia il vino (tannini, vanillina, ossidazione lenta)", xp:25},
+      {id:'s2a8', nome:"Il vino che sta un anno in rovere francese — processo specifico", xp:30},
+      {id:'s2a9', nome:"Solfiti: cosa sono, perché si usano, quanto è normale", xp:20},
+      {id:'s2a10', nome:"Chiarifica e filtrazione del vino", xp:15},
+      {id:'s2a11', nome:"Differenza tra vino biologico, biodinamico e naturale", xp:20},
+    ]
+  },
+  {
+    id:'s3', nome:"🏠 I nostri vini", colore:"#4a148c",
+    argomenti:[
+      {id:'s3a1', nome:"Scheda: il nostro vino bianco — uve, zone, caratteristiche", xp:30},
+      {id:'s3a2', nome:"Scheda: il nostro vino rosso — uve, zone, caratteristiche", xp:30},
+      {id:'s3a3', nome:"Scheda: il nostro rosato — come viene prodotto", xp:30},
+      {id:'s3a4', nome:"Scheda: il nostro spumante/bollicine — metodo, uve", xp:30},
+      {id:'s3a5', nome:"Scheda: il vino affinato in rovere francese — storia, caratteristiche", xp:35},
+      {id:'s3a6', nome:"Il nostro territorio: zona, denominazione, suoli", xp:25},
+      {id:'s3a7', nome:"La storia della cantina di famiglia", xp:20},
+      {id:'s3a8', nome:"Le annate: come differiscono e qual è la migliore recente", xp:20},
+    ]
+  },
+  {
+    id:'s4', nome:"👅 Degustazione", colore:"#880e4f",
+    argomenti:[
+      {id:'s4a1', nome:"I tre momenti della degustazione: esame visivo, olfattivo, gustativo", xp:20},
+      {id:'s4a2', nome:"Esame visivo: colore, tonalità, limpidezza, effervescenza", xp:20},
+      {id:'s4a3', nome:"Profumi primari (frutto), secondari (fermentazione), terziari (affinamento)", xp:25},
+      {id:'s4a4', nome:"Come descrivere un vino al naso senza sembrare presuntuoso", xp:20},
+      {id:'s4a5', nome:"In bocca: acidità, tannini, alcol, corpo, persistenza", xp:25},
+      {id:'s4a6', nome:"Equilibrio e struttura: come valutare un vino", xp:20},
+      {id:'s4a7', nome:"Il vocabolario del vino: parole utili da usare con i clienti", xp:20},
+      {id:'s4a8', nome:"Come degustare uno spumante — bollicine, perlage, mousse", xp:20},
+      {id:'s4a9', nome:"Come degustare un vino passato in legno — riconoscere i sentori", xp:25},
+      {id:'s4a10', nome:"Temperatura di servizio per ogni tipo di vino", xp:15},
+      {id:'s4a11', nome:"Come aprire e servire bene una bottiglia", xp:10},
+    ]
+  },
+  {
+    id:'s5', nome:"🍽 Abbinamento cibo-vino", colore:"#e65100",
+    argomenti:[
+      {id:'s5a1', nome:"Principio di base: concordanza vs contrapposizione", xp:20},
+      {id:'s5a2', nome:"Abbinamento con formaggi — regole pratiche", xp:20},
+      {id:'s5a3', nome:"Abbinamento con salumi e antipasti", xp:15},
+      {id:'s5a4', nome:"Abbinamento con pasta e risotti", xp:15},
+      {id:'s5a5', nome:"Abbinamento con carni rosse e selvaggina", xp:20},
+      {id:'s5a6', nome:"Abbinamento con pesce e frutti di mare", xp:20},
+      {id:'s5a7', nome:"Lo spumante con il cibo: quando funziona davvero", xp:15},
+      {id:'s5a8', nome:"I nostri vini: abbinamenti consigliati per ciascuno", xp:25},
+    ]
+  },
+  {
+    id:'s6', nome:"❓ Domande tipiche dei clienti", colore:"#1565c0",
+    argomenti:[
+      {id:'s6a1', nome:"«Questo vino è biologico?» — come rispondere", xp:15},
+      {id:'s6a2', nome:"«Contiene solfiti?» — spiegazione semplice", xp:15},
+      {id:'s6a3', nome:"«Perché questo costa di più?» — come valorizzare il prodotto", xp:20},
+      {id:'s6a4', nome:"«Come si conserva a casa?» — cantina, frigorifero, temperatura", xp:15},
+      {id:'s6a5', nome:"«Fino a quando si può bere?» — concetto di evoluzione del vino", xp:15},
+      {id:'s6a6', nome:"«Qual è il vostro migliore?» — come rispondere senza sbagliare", xp:20},
+      {id:'s6a7', nome:"«Cosa abbino con la selvaggina / il pesce / il formaggio?»", xp:15},
+      {id:'s6a8', nome:"«Cos'è la denominazione DOC/DOCG?» — spiegazione rapida", xp:20},
+      {id:'s6a9', nome:"Domande sulle pastiglie e i trattamenti in vigna — risposta onesta", xp:25},
+      {id:'s6a10', nome:"«La differenza tra annata e l'altra?» — come spiegarlo", xp:20},
+    ]
+  },
+];
+
+// ═══════════════════════════════════
+// FLASHCARD
+// ═══════════════════════════════════
+const FLASHCARDS = [
+  {id:'f1', d:"Cos'è la fermentazione alcolica?", r:"I lieviti trasformano gli zuccheri dell'uva in alcol etilico e CO₂. È il processo fondamentale che trasforma il mosto in vino."},
+  {id:'f2', d:"Differenza tra barrique e botte grande?", r:"La barrique è piccola (225 L) e cede più tannini e aromi al vino. La botte grande (500 L+) è meno impattante, usata per affinamenti lunghi e delicati."},
+  {id:'f3', d:"Cosa sono i solfiti nel vino?", r:"Sono conservanti naturali (SO₂) che proteggono il vino dall'ossidazione e dai batteri. Tutti i vini ne contengono, anche quelli 'naturali'. Sono dannosi solo a dosi alte o per chi è sensibile."},
+  {id:'f4', d:"Cos'è la fermentazione malolattica?", r:"Trasforma l'acido malico (aspro) in acido lattico (morbido), rendendo il vino più rotondo. Si usa soprattutto nei rossi e in alcuni bianchi."},
+  {id:'f5', d:"Cosa significa 'terroir'?", r:"È l'insieme di suolo, clima, esposizione e intervento umano che dà carattere unico a un vino. Due vigneti vicini con stesse uve possono dare vini diversissimi."},
+  {id:'f6', d:"Differenza tra vitigno e vino?", r:"Il vitigno è la varietà dell'uva (es. Sangiovese). Il vino è il prodotto finito ottenuto da quel vitigno. Dal Sangiovese si ottiene il Chianti, ma anche il Brunello."},
+  {id:'f7', d:"A che temperatura servire un rosso strutturato?", r:"16-18°C. Troppo freddo blocca i profumi, troppo caldo fa emergere l'alcol. Mai servirlo 'a temperatura ambiente' d'estate."},
+  {id:'f8', d:"Cosa sono i tannini?", r:"Polifenoli presenti nelle bucce dell'uva che danno sensazione di astringenza in bocca. Più tannini = più struttura. Si ammorbidiscono con l'invecchiamento."},
+  {id:'f9', d:"Differenza tra DOC e DOCG?", r:"DOC (Denominazione di Origine Controllata) e DOCG (+ Garantita) sono certificazioni italiane di qualità. La DOCG è il livello più alto, con controlli più severi."},
+  {id:'f10', d:"Come si riconosce un vino passato in legno?", r:"Al naso: sentori di vaniglia, spezie, tostato, caffè, tabacco. In bocca: tannini più morbidi, struttura maggiore, finale lungo. Colore spesso più intenso."},
+  {id:'f11', d:"Cosa vuol dire 'perlage' in uno spumante?", r:"Sono le bollicine. Un perlage fine e persistente (bollicine piccole che durano a lungo) indica qualità. Bollicine grosse che spariscono in fretta = qualità inferiore."},
+  {id:'f12', d:"Differenza tra spumante Metodo Classico e Charmat?", r:"Metodo Classico: seconda fermentazione in bottiglia (Franciacorta, Champagne) — più complesso, più lungo. Charmat: seconda fermentazione in autoclave (Prosecco) — più fruttato, più economico."},
+  {id:'f13', d:"Cos'è la resa per ettaro?", r:"Quanti kg di uva si raccolgono per ogni ettaro di vigneto. Rese basse = uve più concentrate = vini potenzialmente migliori. Le DOCG spesso impongono rese massime."},
+  {id:'f14', d:"Principio base dell'abbinamento cibo-vino?", r:"Concordanza (elementi simili si abbinano: vino dolce con dolce) o contrapposizione (elementi opposti si bilanciano: vino acido con piatto grasso). L'importante è bilanciare."},
+  {id:'f15', d:"Cosa sono i profumi terziari del vino?", r:"Aromi che si sviluppano con l'invecchiamento: tabacco, cuoio, tartufo, funghi, spezie dolci, frutta secca. Sono segnale di un vino evoluto e affinato."},
+  {id:'f16', d:"Come si conserva il vino a casa?", r:"Buio, fresco (10-15°C), umidità 70%, orizzontale per tenere il tappo bagnato. Lontano da vibrazioni e odori forti. Il frigorifero va bene per qualche giorno ma non per conservazione lunga."},
+  {id:'f17', d:"Cos'è la vendemmia tardiva?", r:"Raccolta dell'uva dopo la data normale, quando è più matura o botritizzata. Dà vini più concentrati, dolci o con maggiore alcol potenziale. Usata per vini passiti e dolci."},
+  {id:'f18', d:"Differenza tra vino biologico e naturale?", r:"Biologico: certificato, senza pesticidi sintetici in vigna. Naturale: senza aggiunte in cantina (pochi solfiti, no lieviti selezionati) — non ha una certificazione ufficiale."},
+];
+
+// ═══════════════════════════════════
+// DEGUSTAZIONE OPTIONS
+// ═══════════════════════════════════
+const DEG_OPTIONS = {
+  colore: {
+    rosso: ["Rubino","Granato","Porpora","Ciliegia","Aranciato","Mogano"],
+    bianco: ["Paglierino","Dorato","Ambrato","Verdognolo","Oro"],
+    rosato: ["Rosa tenue","Rosa cerasuolo","Rosa ramato"],
+    spumante: ["Paglierino","Giallo dorato","Verde"],
+  },
+  naso: ["Frutti rossi","Frutti neri","Frutti tropicali","Frutti agrumi","Fiori bianchi","Rosa","Violetta","Erba","Spezie","Vaniglia","Legno","Tostato","Tabacco","Cuoio","Terroso","Fungo","Miele","Frutta secca"],
+  bocca: ["Acido","Morbido","Tannico","Astringente","Caldo (alcolico)","Fresco","Sapido","Minerale","Strutturato","Leggero","Lungo","Corto","Equilibrato","Persistente"],
+};
+
+// ═══════════════════════════════════
+// LIVELLI VINO
+// ═══════════════════════════════════
+const LIVELLI = [
+  {min:0,next:200,nome:"Curioso",emoji:"🌱",color:"#5a8a6a"},
+  {min:200,next:500,nome:"Appassionato",emoji:"🍇",color:"#6b2d0e"},
+  {min:500,next:1000,nome:"Intenditore",emoji:"🍾",color:"#4a7ab0"},
+  {min:1000,next:1800,nome:"Sommelier Junior",emoji:"🎓",color:"#880e4f"},
+  {min:1800,next:3000,nome:"Sommelier",emoji:"🏅",color:"#e65100"},
+  {min:3000,next:5000,nome:"Enologo",emoji:"⚗️",color:"#305090"},
+  {min:5000,next:Infinity,nome:"Maestro del Vino",emoji:"👑",color:"#1a1a1a"},
+];
+function getLv(pts){return LIVELLI.slice().reverse().find(l=>pts>=l.min)||LIVELLI[0];}
+
+// ═══════════════════════════════════
+// DB
+// ═══════════════════════════════════
+let DB = {
+  xpTot: 0,
+  argomentiDone: {},   // {argId: true}
+  degustazioni: [],    // schede degustazione
+  fcStats: {},         // {cardId: {ok:N, rip:N}}
+};
+function dbLoad(){const r=localStorage.getItem("studio_vino_v1");if(r)try{DB=JSON.parse(r);}catch(e){}}
+function dbSave(){localStorage.setItem("studio_vino_v1",JSON.stringify(DB));}
+dbLoad();
+
+// ═══════════════════════════════════
+// UTILS
+// ═══════════════════════════════════
+function goPage(id,btn){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));document.getElementById("page-"+id).classList.add("active");if(btn)btn.classList.add("active");}
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800);}
+function fmtData(ts){return new Date(ts).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});}
+function totArgomenti(){return SEZIONI.reduce((s,sez)=>s+sez.argomenti.length,0);}
+function argDone(){return Object.values(DB.argomentiDone).filter(Boolean).length;}
+
+function addXP(n,msg){
+  DB.xpTot=(DB.xpTot||0)+n;dbSave();
+  showToast(`+${n} XP — ${msg}`);
+  updateBanner();
+}
+function removeXP(n){DB.xpTot=Math.max(0,(DB.xpTot||0)-n);dbSave();updateBanner();}
+
+function updateBanner(){
+  const tot=DB.xpTot||0;const lv=getLv(tot);
+  const el=id=>document.getElementById(id);
+  if(el("home-xp"))el("home-xp").textContent=tot.toLocaleString("it-IT");
+  if(el("home-lv-emoji"))el("home-lv-emoji").textContent=lv.emoji;
+  if(el("home-lv-nome"))el("home-lv-nome").textContent=lv.nome;
+  const done=argDone();const tot2=totArgomenti();const pct=Math.round(done/tot2*100);
+  if(el("home-pct"))el("home-pct").textContent=pct+"%";
+  if(el("home-prog-fill"))el("home-prog-fill").style.width=pct+"%";
+  if(el("home-ms-count"))el("home-ms-count").textContent=`${done} / ${tot2} argomenti studiati`;
+}
+
+// ═══════════════════════════════════
+// HOME
+// ═══════════════════════════════════
+function renderHome(){
+  updateBanner();
+  // mostra eventuali argomenti da cantina da studiare (dal localStorage cantina)
+  try{
+    const cantinaDB=JSON.parse(localStorage.getItem("cantina_v1")||"{}");
+    const daFare=(cantinaDB.daStudiare||[]).filter(n=>!n.fatto);
+    const box=document.getElementById("home-daStudiare-box");
+    if(daFare.length){
+      box.innerHTML=`<div class="card" style="background:#fff8f0;border-color:#e8c4a8;">
+        <div class="card-title" style="color:#6b2d0e;">📚 Da cantina — da studiare (${daFare.length})</div>
+        ${daFare.slice(0,3).map(n=>`<div style="font-size:13px;color:#444;padding:5px 0;border-bottom:1px solid #f5f0e8;">${n.testo}</div>`).join("")}
+        ${daFare.length>3?`<div style="font-size:12px;color:#a06030;margin-top:6px;">+${daFare.length-3} altri nell'app Cantina</div>`:''}
+      </div>`;
+    } else {box.innerHTML='';}
+  }catch(e){document.getElementById("home-daStudiare-box").innerHTML='';}
+}
+
+// ═══════════════════════════════════
+// STUDIO
+// ═══════════════════════════════════
+function renderStudio(){
+  const el=document.getElementById("studio-content");
+  el.innerHTML=SEZIONI.map(sez=>{
+    const done=sez.argomenti.filter(a=>DB.argomentiDone[a.id]).length;
+    const tot=sez.argomenti.length;
+    const pct=Math.round(done/tot*100);
+    const open=DB._sezOpen&&DB._sezOpen[sez.id];
+    return`<div class="sez-card">
+      <div class="sez-hdr" onclick="toggleSez('${sez.id}')">
+        <div>
+          <div class="sez-nome">${sez.nome}</div>
+          <div class="sez-sub">${done}/${tot} argomenti · ${sez.argomenti.reduce((s,a)=>s+(DB.argomentiDone[a.id]?a.xp:0),0)} XP guadagnati</div>
+          ${done>0?`<div class="prog-bar" style="margin-top:5px;"><div class="prog-fill ${pct===100?'green':''}" style="width:${pct}%;background:${sez.colore};"></div></div>`:''}
+        </div>
+        <span class="sez-arrow ${open?'open':''}">›</span>
+      </div>
+      <div class="sez-body" style="max-height:${open?'3000px':'0'};">
+        ${sez.argomenti.map(a=>{
+          const isDone=DB.argomentiDone[a.id];
+          return`<div class="arg-row" onclick="toggleArgomento('${sez.id}','${a.id}',${a.xp})">
+            <div class="arg-chk ${isDone?'on':''}"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></div>
+            <div class="arg-nome ${isDone?'done':''}">${a.nome}</div>
+            <span class="arg-xp">${isDone?'✓':'+'+a.xp+' XP'}</span>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function toggleSez(id){
+  if(!DB._sezOpen)DB._sezOpen={};
+  DB._sezOpen[id]=!DB._sezOpen[id];
+  renderStudio();
+}
+
+function toggleArgomento(sezId,argId,xp){
+  const isDone=DB.argomentiDone[argId];
+  if(isDone){
+    DB.argomentiDone[argId]=false;
+    removeXP(xp);
+    dbSave();
+  } else {
+    DB.argomentiDone[argId]=true;
+    dbSave();
+    addXP(xp,"argomento studiato 📚");
+  }
+  renderStudio();
+  updateBanner();
+}
+
+// ═══════════════════════════════════
+// FLASHCARD
+// ═══════════════════════════════════
+let fcQueue=[];let fcIdx=0;let fcRispostaVisible=false;
+
+function initFlashcard(){
+  // mescola le carte
+  fcQueue=[...FLASHCARDS].sort(()=>Math.random()-.5);
+  fcIdx=0;fcRispostaVisible=false;
+  renderFC();
+}
+
+function renderFC(){
+  const el=document.getElementById("fc-content");
+  if(!fcQueue.length){el.innerHTML='<div class="empty">Nessuna flashcard disponibile</div>';return;}
+  const card=fcQueue[fcIdx];
+  const totale=fcQueue.length;
+  const stats=DB.fcStats[card.id]||{ok:0,rip:0};
+  el.innerHTML=`
+    <div class="fc-progress">${fcIdx+1} / ${totale} · ✓ ${stats.ok} · ↺ ${stats.rip}</div>
+    <div class="fc-card" onclick="mostraRisposta()" id="fc-main">
+      <div class="fc-domanda">${card.d}</div>
+      <div class="fc-risposta ${fcRispostaVisible?'show':''}" id="fc-risp">${card.r}</div>
+      <div class="fc-hint">${fcRispostaVisible?'':'Tocca per vedere la risposta'}</div>
+    </div>
+    ${fcRispostaVisible?`
+    <div class="fc-nav">
+      <button class="fc-btn-rip" onclick="fcRipeti()">↺ Ripeti</button>
+      <button class="fc-btn-ok" onclick="fcOk()">✓ Sapevo</button>
+    </div>`:``}
+    <button class="btn-sm" onclick="initFlashcard()" style="width:100%;margin-top:8px;">🔀 Rimescola tutto</button>`;
+}
+
+function mostraRisposta(){
+  fcRispostaVisible=true;
+  renderFC();
+}
+function fcOk(){
+  const card=fcQueue[fcIdx];
+  if(!DB.fcStats[card.id])DB.fcStats[card.id]={ok:0,rip:0};
+  DB.fcStats[card.id].ok++;dbSave();
+  fcQueue.splice(fcIdx,1);
+  if(fcQueue.length===0){
+    document.getElementById("fc-content").innerHTML=`<div class="card" style="text-align:center;padding:28px 20px;">
+      <div style="font-size:32px;margin-bottom:8px;">🎉</div>
+      <div style="font-size:16px;font-weight:600;margin-bottom:6px;">Mazzo completato!</div>
+      <div style="font-size:13px;color:#888;margin-bottom:16px;">Hai risposto a tutte le domande correttamente.</div>
+      <button class="btn" onclick="initFlashcard()">Ricomincia</button>
+    </div>`;
+    addXP(10,"mazzo flashcard completato! 🃏");return;
+  }
+  if(fcIdx>=fcQueue.length)fcIdx=0;
+  fcRispostaVisible=false;renderFC();
+}
+function fcRipeti(){
+  const card=fcQueue[fcIdx];
+  if(!DB.fcStats[card.id])DB.fcStats[card.id]={ok:0,rip:0};
+  DB.fcStats[card.id].rip++;dbSave();
+  // metti la carta in fondo
+  fcQueue.push(fcQueue.splice(fcIdx,1)[0]);
+  if(fcIdx>=fcQueue.length)fcIdx=0;
+  fcRispostaVisible=false;renderFC();
+}
+
+// ═══════════════════════════════════
+// DEGUSTAZIONE
+// ═══════════════════════════════════
+let degSel={colore:new Set(),naso:new Set(),bocca:new Set(),voto:0};
+
+function apriModalDeg(){
+  degSel={colore:new Set(),naso:new Set(),bocca:new Set(),voto:0};
+  document.getElementById("deg-vino").value="";
+  document.getElementById("deg-naso-libero").value="";
+  document.getElementById("deg-note").value="";
+  renderDegModal();
+  document.getElementById("modal-deg").classList.remove("hidden");
+}
+function chiudiModalDeg(){document.getElementById("modal-deg").classList.add("hidden");}
+document.getElementById("modal-deg").addEventListener("click",e=>{if(e.target===document.getElementById("modal-deg"))chiudiModalDeg();});
+
+function renderDegModal(){
+  // colore — usa tutti i colori misti
+  const tuttiColori=[...DEG_OPTIONS.colore.rosso,...DEG_OPTIONS.colore.bianco,...DEG_OPTIONS.colore.rosato,...DEG_OPTIONS.colore.spumante].filter((v,i,a)=>a.indexOf(v)===i);
+  document.getElementById("deg-colore").innerHTML=tuttiColori.map(c=>`<div class="deg-chip ${degSel.colore.has(c)?'active':''}" onclick="toggleDegChip('colore','${c}')">${c}</div>`).join("");
+  document.getElementById("deg-naso").innerHTML=DEG_OPTIONS.naso.map(n=>`<div class="deg-chip ${degSel.naso.has(n)?'active':''}" onclick="toggleDegChip('naso','${n}')">${n}</div>`).join("");
+  document.getElementById("deg-bocca").innerHTML=DEG_OPTIONS.bocca.map(b=>`<div class="deg-chip ${degSel.bocca.has(b)?'active':''}" onclick="toggleDegChip('bocca','${b}')">${b}</div>`).join("");
+  document.getElementById("deg-voto-row").innerHTML=[1,2,3,4,5].map(v=>`<button class="voto-btn ${degSel.voto===v?'active':''}" onclick="setVoto(${v})">${v}★</button>`).join("");
+}
+function toggleDegChip(cat,val){
+  if(degSel[cat].has(val))degSel[cat].delete(val);else degSel[cat].add(val);
+  renderDegModal();
+}
+function setVoto(v){degSel.voto=v;renderDegModal();}
+
+function salvaDegustazione(){
+  const vino=document.getElementById("deg-vino").value.trim();
+  if(!vino){showToast("Inserisci il nome del vino");return;}
+  const nasoLibero=document.getElementById("deg-naso-libero").value.trim();
+  const note=document.getElementById("deg-note").value.trim();
+  const scheda={
+    id:Date.now(),ts:Date.now(),vino,
+    colore:[...degSel.colore],
+    naso:[...degSel.naso,...(nasoLibero?[nasoLibero]:[])],
+    bocca:[...degSel.bocca],
+    voto:degSel.voto,note
+  };
+  DB.degustazioni.push(scheda);
+  dbSave();
+  chiudiModalDeg();
+  addXP(25,"degustazione registrata 🍷");
+  renderDegLista();
+  showToast("Scheda salvata +25 XP 🍷");
+}
+
+function renderDegLista(){
+  const el=document.getElementById("deg-lista");
+  if(!DB.degustazioni.length){el.innerHTML='<div class="card"><div class="empty">Nessuna degustazione ancora</div></div>';return;}
+  el.innerHTML=[...DB.degustazioni].reverse().map(d=>`
+    <div class="deg-log-item">
+      <div class="deg-log-top">
+        <div class="deg-log-vino">🍷 ${d.vino}</div>
+        <button class="btn-del" onclick="eliminaDeg(${d.id})">✕</button>
+      </div>
+      <div class="deg-log-date">${fmtData(d.ts)}</div>
+      ${d.voto?`<div class="deg-voto-badge voto-${d.voto}">${'★'.repeat(d.voto)}${'☆'.repeat(5-d.voto)} ${d.voto}/5</div>`:''}
+      ${d.colore.length?`<div style="font-size:12px;color:#888;margin-bottom:3px;"><strong>Colore:</strong> ${d.colore.join(', ')}</div>`:''}
+      ${d.naso.length?`<div style="font-size:12px;color:#888;margin-bottom:3px;"><strong>Naso:</strong> ${d.naso.join(', ')}</div>`:''}
+      ${d.bocca.length?`<div style="font-size:12px;color:#888;margin-bottom:3px;"><strong>Bocca:</strong> ${d.bocca.join(', ')}</div>`:''}
+      ${d.note?`<div style="font-size:12px;color:#555;margin-top:5px;font-style:italic;">${d.note}</div>`:''}
+    </div>`).join("");
+}
+
+function eliminaDeg(id){
+  if(!confirm("Eliminare questa scheda?"))return;
+  DB.degustazioni=DB.degustazioni.filter(d=>d.id!==id);
+  removeXP(25);dbSave();renderDegLista();showToast("Eliminata");
+}
+
+// ═══════════════════════════════════
+// PROGRESSI
+// ═══════════════════════════════════
+function renderProgressi(){
+  const el=document.getElementById("prog-content");
+  const pts=DB.xpTot||0;const lv=getLv(pts);const lvIdx=LIVELLI.indexOf(lv);
+  const pct=lv.next<Infinity?Math.min(100,Math.round((pts-lv.min)/(lv.next-lv.min)*100)):100;
+  const nextLv=LIVELLI[lvIdx+1];
+  const done=argDone();const tot=totArgomenti();
+  const fcOkTot=Object.values(DB.fcStats||{}).reduce((s,v)=>s+(v.ok||0),0);
+  const degTot=DB.degustazioni.length;
+
+  const lvPreview=LIVELLI.slice(Math.max(0,lvIdx-1),Math.min(LIVELLI.length,lvIdx+4)).map(l=>{
+    const iC=l===lv,iP=LIVELLI.indexOf(l)<lvIdx;
+    return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0eb;opacity:${iP?.5:1}">
+      <span style="font-size:18px;width:26px;text-align:center;">${l.emoji}</span>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:${iC?"600":"400"};color:${iC?"#6b2d0e":"#666"};">${l.nome}${iC?' <span style="font-size:10px;background:#6b2d0e;color:#fff;padding:1px 6px;border-radius:10px;vertical-align:middle;margin-left:4px;">ora</span>':""}</div><div style="font-size:11px;color:#bbb;">${l.min.toLocaleString("it-IT")} XP</div></div>
+    </div>`;
+  }).join("");
+
+  const sezProg=SEZIONI.map(sez=>{
+    const d=sez.argomenti.filter(a=>DB.argomentiDone[a.id]).length;
+    const t=sez.argomenti.length;const p=Math.round(d/t*100);
+    return`<div style="margin-bottom:10px;">
+      <div class="prog-label"><span style="font-size:12px;">${sez.nome}</span><span style="font-weight:600;">${d}/${t}</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${p}%;background:${sez.colore};"></div></div>
+    </div>`;
+  }).join("");
+
+  el.innerHTML=`
+    <div class="lv-card" style="background:${lv.color};">
+      <div class="lv-emoji">${lv.emoji}</div>
+      <div class="lv-nome">${lv.nome}</div>
+      <div class="lv-pts">${pts.toLocaleString("it-IT")}</div>
+      <div class="lv-sub">XP totali</div>
+      ${nextLv?`<div class="lv-next">${pct}% verso ${nextLv.nome} ${nextLv.emoji} · mancano ${(lv.next-pts).toLocaleString("it-IT")} XP</div>
+      <div class="lv-bar-bg" style="background:rgba(0,0,0,.25);"><div class="lv-bar-fill" style="width:${pct}%;"></div></div>`:`<div class="lv-next">Livello massimo 🎉</div>`}
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val">${done}/${tot}</div><div class="stat-lbl">Argomenti studiati</div></div>
+      <div class="stat-box"><div class="stat-val">${degTot}</div><div class="stat-lbl">Degustazioni</div></div>
+      <div class="stat-box"><div class="stat-val">${fcOkTot}</div><div class="stat-lbl">Flashcard corrette</div></div>
+      <div class="stat-box"><div class="stat-val">${Math.round(done/tot*100)}%</div><div class="stat-lbl">Completamento</div></div>
+    </div>
+    <div class="card"><div class="card-title">Progressi per sezione</div>${sezProg}</div>
+    <div class="card"><div class="card-title">Percorso livelli</div>${lvPreview}</div>
+    <div class="card"><div class="card-title">Guida XP</div>
+      <div style="font-size:13px;color:#666;line-height:1.9;">
+        <div>📚 Argomento studiato → 10–35 XP</div>
+        <div>🍷 Scheda degustazione → +25 XP</div>
+        <div>🃏 Mazzo flashcard completato → +10 XP</div>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+renderHome();
+updateBanner();
+</script>
+</body>
+</html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hub">
+<title>Life Hub 🚀</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(135deg,#0d1117 0%,#16202d 100%);color:#e6edf3;min-height:100vh;padding:20px 16px;}
+
+.hub-container{max-width:540px;margin:0 auto;}
+
+.header{margin-bottom:2.4rem;animation:slideDown .5s cubic-bezier(.4,.0,.2,1);}
+.header-title{font-size:32px;font-weight:700;margin-bottom:4px;background:linear-gradient(135deg,#58a6ff 0%,#d946a6 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.header-subtitle{font-size:13px;color:#7d8590;}
+
+.date-info{background:rgba(22,27,34,.7);border:1px solid #30363d;border-radius:12px;padding:12px 14px;margin-bottom:1.8rem;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(10px);}
+.date-left{font-size:13px;color:#e6edf3;}
+.date-day{font-weight:600;color:#58a6ff;}
+.date-sub{font-size:11px;color:#7d8590;margin-top:2px;}
+.date-right{text-align:right;font-size:28px;}
+
+.apps-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:2rem;}
+.app-launcher{background:linear-gradient(135deg,rgba(22,27,34,.8),rgba(33,39,48,.8));border:1.5px solid #30363d;border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;transition:all .25s cubic-bezier(.4,.0,.2,1);text-decoration:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:8px;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(10px);}
+.app-launcher:hover{background:linear-gradient(135deg,rgba(22,27,34,.95),rgba(33,39,48,.95));border-color:#58a6ff;transform:translateY(-4px);box-shadow:0 12px 24px rgba(0,0,0,.3);}
+
+.app-emoji{font-size:28px;display:block;transition:transform .2s;}
+.app-launcher:hover .app-emoji{transform:scale(1.2) rotate(12deg);}
+.app-name{font-size:11.5px;font-weight:600;color:#e6edf3;}
+.app-stat{font-size:9.5px;color:#7d8590;margin-top:2px;}
+
+.quick-actions{background:rgba(22,27,34,.7);border:1px solid #30363d;border-radius:14px;padding:16px;margin-bottom:1.8rem;backdrop-filter:blur(10px);}
+.quick-title{font-size:12px;font-weight:600;color:#7d8590;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;}
+.quick-btn{display:block;width:100%;padding:12px;background:linear-gradient(135deg,#238636,#1a7f37);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:8px;transition:all .2s;-webkit-tap-highlight-color:transparent;}
+.quick-btn:active{transform:scale(.98);opacity:.8;}
+.quick-btn:last-child{margin-bottom:0;}
+.quick-btn.secondary{background:linear-gradient(135deg,#d946a6,#b81d6d);}
+
+.today-summary{background:rgba(13,17,23,.6);border:1px solid #30363d;border-radius:12px;padding:14px;font-size:12px;color:#7d8590;line-height:1.7;}
+.summary-label{color:#7d8590;text-transform:uppercase;font-size:10px;font-weight:600;letter-spacing:.04em;margin-bottom:8px;}
+.summary-content{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.summary-item{background:rgba(22,27,34,.8);border-radius:8px;padding:10px;text-align:center;}
+.summary-val{font-size:18px;font-weight:600;color:#58a6ff;display:block;}
+.summary-lbl{font-size:10px;color:#7d8590;margin-top:2px;}
+
+.footer{text-align:center;font-size:11px;color:#7d8590;margin-top:2rem;padding-top:1rem;border-top:1px solid #30363d;}
+
+@keyframes slideDown{from{transform:translateY(-20px);opacity:0;} to{transform:translateY(0);opacity:1;}}
+.app-launcher{animation:slideDown .5s cubic-bezier(.4,.0,.2,1) forwards;}
+.app-launcher:nth-child(1){animation-delay:.05s;}
+.app-launcher:nth-child(2){animation-delay:.1s;}
+.app-launcher:nth-child(3){animation-delay:.15s;}
+.app-launcher:nth-child(4){animation-delay:.2s;}
+.app-launcher:nth-child(5){animation-delay:.25s;}
+.app-launcher:nth-child(6){animation-delay:.3s;}
+.app-launcher:nth-child(7){animation-delay:.35s;}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.active{opacity:1;pointer-events:auto;}
+.modal{background:rgba(22,27,34,.95);border:1px solid #30363d;border-radius:16px;padding:24px;max-width:90%;backdrop-filter:blur(20px);}
+.modal h2{font-size:18px;font-weight:600;margin-bottom:12px;color:#e6edf3;}
+.modal-links{display:flex;flex-direction:column;gap:10px;}
+.modal-link{display:block;padding:14px;background:rgba(33,39,48,.8);border:1px solid #30363d;border-radius:10px;color:#58a6ff;text-decoration:none;font-size:13px;font-weight:600;text-align:center;transition:all .2s;-webkit-tap-highlight-color:transparent;}
+.modal-link:hover{background:rgba(58,166,255,.1);border-color:#58a6ff;}
+
+.badge{display:inline-block;background:#238636;color:#fff;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:600;margin-left:4px;}
+
+#auth-overlay{position:fixed;inset:0;background:linear-gradient(135deg,#0d1117 0%,#16202d 100%);z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;}
+#auth-overlay.hidden{display:none;}
+#auth-overlay .auth-title{font-size:24px;font-weight:700;margin-bottom:8px;color:#e6edf3;}
+#auth-overlay .auth-sub{font-size:13px;color:#7d8590;margin-bottom:24px;max-width:280px;}
+#auth-overlay .auth-btn{display:flex;align-items:center;gap:10px;padding:13px 22px;background:linear-gradient(135deg,#58a6ff,#d946a6);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
+#auth-overlay .auth-btn:active{opacity:.8;}
+#auth-overlay .auth-err{font-size:12px;color:#f87171;margin-top:14px;max-width:280px;}
+.signout-link{display:block;text-align:center;font-size:11px;color:#7d8590;margin-top:1.4rem;cursor:pointer;text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div id="auth-overlay">
+  <div class="auth-title">Life Hub 🚀</div>
+  <div class="auth-sub">Accedi con Google per sincronizzare i tuoi dati tra i dispositivi.</div>
+  <button class="auth-btn" id="google-signin-btn">
+    <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#fff" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.56 2.7-3.87 2.7-6.62z"/><path fill="#fff" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.9v2.33A9 9 0 0 0 9 18z"/><path fill="#fff" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.9A9 9 0 0 0 0 9c0 1.45.35 2.83.9 4.03z"/><path fill="#fff" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .9 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58z"/></svg>
+    Accedi con Google
+  </button>
+  <div class="auth-err" id="auth-err"></div>
+</div>
+
+<div class="hub-container">
+  <div class="header">
+    <div class="header-title">Life Hub 🚀</div>
+    <div class="header-subtitle">Traccia tutto quello che ti importa</div>
+  </div>
+
+  <div class="date-info">
+    <div>
+      <div class="date-left" id="date-display">Oggi</div>
+      <div class="date-sub" id="date-day-display">Martedì, 11 Aprile</div>
+    </div>
+    <div class="date-right" id="date-emoji">🌙</div>
+  </div>
+
+  <div class="quick-actions">
+    <div class="quick-title">⚡ Accesso rapido</div>
+    <button class="quick-btn secondary" onclick="openApp('relazioni-app.html')">📝 Registra azione</button>
+    <button class="quick-btn" onclick="openApp('palestra.html')">💪 Log allenamento</button>
+    <button class="quick-btn" onclick="openApp('me_stesso.html')">🧠 Rifletti</button>
+  </div>
+
+  <div style="margin-bottom:1.4rem;">
+    <div style="font-size:11px;font-weight:600;color:#7d8590;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Le tue 9 app</div>
+    <div class="apps-grid">
+      <a href="relazioni-app.html" class="app-launcher" title="Relazioni">
+        <div class="app-emoji">🌱</div>
+        <div class="app-name">Relazioni</div>
+        <div class="app-stat" id="stat-relazioni">-</div>
+      </a>
+      <a href="palestra.html" class="app-launcher" title="Palestra">
+        <div class="app-emoji">💪</div>
+        <div class="app-name">Palestra</div>
+        <div class="app-stat" id="stat-palestra">-</div>
+      </a>
+      <a href="universita.html" class="app-launcher" title="Università">
+        <div class="app-emoji">🎓</div>
+        <div class="app-name">Università</div>
+        <div class="app-stat" id="stat-universita">-</div>
+      </a>
+      <a href="lavoro.html" class="app-launcher" title="Lavoro">
+        <div class="app-emoji">💼</div>
+        <div class="app-name">Lavoro</div>
+        <div class="app-stat" id="stat-lavoro">-</div>
+      </a>
+      <a href="me_stesso.html" class="app-launcher" title="Me Stesso">
+        <div class="app-emoji">🧠</div>
+        <div class="app-name">Me Stesso</div>
+        <div class="app-stat" id="stat-me">-</div>
+      </a>
+      <a href="studio_vino.html" class="app-launcher" title="Studio Vino">
+        <div class="app-emoji">🍷</div>
+        <div class="app-name">Studio Vino</div>
+        <div class="app-stat" id="stat-vino">-</div>
+      </a>
+      <a href="studio_xp.html" class="app-launcher" title="Studio XP">
+        <div class="app-emoji">⚡</div>
+        <div class="app-name">Studio XP</div>
+        <div class="app-stat" id="stat-xp">-</div>
+      </a>
+      <a href="jmix-mastery.html" class="app-launcher" title="Jmix Mastery">
+        <div class="app-emoji">📚</div>
+        <div class="app-name">Jmix</div>
+        <div class="app-stat" id="stat-jmix">-</div>
+      </a>
+      <a href="backup-manager.html" class="app-launcher" title="Data Vault">
+        <div class="app-emoji">🔐</div>
+        <div class="app-name">Vault</div>
+        <div class="app-stat" id="stat-vault">Backup</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="today-summary">
+    <div class="summary-label">📊 Riepilogo oggi</div>
+    <div class="summary-content">
+      <div class="summary-item">
+        <span class="summary-val" id="total-xp">0</span>
+        <span class="summary-lbl">XP Totali</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-val" id="app-count">0</span>
+        <span class="summary-lbl">App usate</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Apri un'app per iniziare a tracciare. 🎯
+  </div>
+  <div class="signout-link" id="signout-btn">Esci</div>
+</div>
+
+<div class="modal-overlay" id="help-modal">
+  <div class="modal">
+    <h2>Come funziona? 💡</h2>
+    <div class="modal-links">
+      <a href="relazioni-app.html" class="modal-link">🌱 Relazioni — Migliora le tue interazioni sociali</a>
+      <a href="palestra.html" class="modal-link">💪 Palestra — Traccia i tuoi allenamenti</a>
+      <a href="universita.html" class="modal-link">🎓 Università — Esami e sessioni di studio</a>
+      <a href="lavoro.html" class="modal-link">💼 Lavoro — Concentrazione sul progetto attuale</a>
+      <a href="me_stesso.html" class="modal-link">🧠 Me Stesso — Crescita personale quotidiana</a>
+      <a href="studio_vino.html" class="modal-link">🍷 Studio Vino — Il tuo percorso enoico</a>
+      <a href="studio_xp.html" class="modal-link">⚡ Studio XP — Impara e guadagna XP</a>
+      <a href="jmix-mastery.html" class="modal-link">📚 Jmix Mastery — Padroneggia Jmix</a>
+      <a href="backup-manager.html" class="modal-link">🔐 Data Vault — Sincronizza i tuoi dati</a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAZb2LXBIGaU6glFoKt2xo1WdYB9mydAns",
+  authDomain: "miei-obiettivi-ce569.firebaseapp.com",
+  projectId: "miei-obiettivi-ce569",
+  storageBucket: "miei-obiettivi-ce569.firebasestorage.app",
+  messagingSenderId: "456419585687",
+  appId: "1:456419585687:web:955d4766bd09c43e6ec3d2"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const dbFs = getFirestore(fbApp);
+let uid = null;
+
+document.getElementById("google-signin-btn").addEventListener("click", () => {
+  document.getElementById("auth-err").textContent = "";
+  signInWithPopup(auth, new GoogleAuthProvider()).catch(err => {
+    document.getElementById("auth-err").textContent = "Accesso non riuscito. Riprova.";
+    console.error(err);
+  });
+});
+document.getElementById("signout-btn").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    uid = user.uid;
+    document.getElementById("auth-overlay").classList.add("hidden");
+    updateDate();
+    updateStats();
+  } else {
+    uid = null;
+    document.getElementById("auth-overlay").classList.remove("hidden");
+  }
+});
+
+// App ancora su localStorage (non ancora migrate su Firestore)
+const APPS = [
+  {key:'relazioni_app_v1', id:'relazioni', emoji:'🌱'},
+  {key:'me_stesso_v2', id:'me', emoji:'🧠'},
+  {key:'studio_vino_v1', id:'vino', emoji:'🍷'},
+  {key:'studio_xp_v1', id:'xp', emoji:'⚡'},
+  {key:'jmix_mastery_v1', id:'jmix', emoji:'📚'},
+];
+
+// App su Firestore: {docId, elementId}
+const FIRESTORE_APPS = [
+  {doc:'allenamento', id:'palestra'},
+  {doc:'universita', id:'universita'},
+  {doc:'lavoro', id:'lavoro'},
+];
+
+async function getFirestoreStat(docId){
+  try{
+    const snap = await getDoc(doc(dbFs,"users",uid,"apps",docId));
+    if(!snap.exists()) return '-';
+    const obj = snap.data();
+    if(docId === 'allenamento'){
+      const sessioni = (obj.storia||[]).length + (obj.corse||[]).length;
+      return sessioni ? `${sessioni} log` : '-';
+    }
+    if(docId === 'universita'){
+      const n = (obj.sessions||[]).length;
+      return n ? `${n} sessioni` : '-';
+    }
+    if(docId === 'lavoro'){
+      const n = (obj.entries||[]).length;
+      return n ? `${n} note` : '-';
+    }
+    return '✓';
+  }catch(e){ return '-'; }
+}
+
+function updateDate(){
+  const now = new Date();
+  const days = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+  const months = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+  
+  const dayName = days[now.getDay()];
+  const dayNum = now.getDate();
+  const monthName = months[now.getMonth()];
+  
+  document.getElementById('date-day-display').textContent = `${dayName}, ${dayNum} ${monthName}`;
+  
+  const hour = now.getHours();
+  let emoji = '🌙';
+  if(hour >= 6 && hour < 12) emoji = '🌅';
+  else if(hour >= 12 && hour < 18) emoji = '☀️';
+  else if(hour >= 18 && hour < 21) emoji = '🌅';
+  
+  document.getElementById('date-emoji').textContent = emoji;
+}
+
+function getAppStat(key){
+  try {
+    const data = localStorage.getItem(key);
+    if(!data) return '-';
+    
+    const obj = JSON.parse(data);
+    
+    // Prova a estrarre XP o count da diverse strutture
+    if(obj.xpTot !== undefined) return `${obj.xpTot} XP`;
+    if(obj.xp !== undefined) return `${obj.xp} XP`;
+    if(obj.esercizi && Array.isArray(obj.esercizi)) return `${obj.esercizi.length} log`;
+    if(obj.azioni && Array.isArray(obj.azioni)) return `${obj.azioni.length} azioni`;
+    if(obj.vini && Array.isArray(obj.vini)) return `${obj.vini.length} vini`;
+    
+    return '✓';
+  } catch(e) {
+    return '-';
+  }
+}
+
+async function updateStats(){
+  if(!uid) return;
+  let totalXp = 0;
+  let appsUsed = 0;
+
+  APPS.forEach(app => {
+    const stat = getAppStat(app.key);
+    const el = document.getElementById(`stat-${app.id}`);
+    if(el) el.textContent = stat;
+    if(stat !== '-') appsUsed++;
+
+    try {
+      const data = JSON.parse(localStorage.getItem(app.key) || '{}');
+      if(data.xpTot) totalXp += data.xpTot;
+    } catch(e){}
+  });
+
+  for(const app of FIRESTORE_APPS){
+    const stat = await getFirestoreStat(app.doc);
+    const el = document.getElementById(`stat-${app.id}`);
+    if(el) el.textContent = stat;
+    if(stat !== '-') appsUsed++;
+  }
+
+  document.getElementById('total-xp').textContent = totalXp.toLocaleString('it-IT');
+  document.getElementById('app-count').textContent = appsUsed;
+}
+
+window.openApp = function(filename){
+  window.location.href = filename;
+};
+
+// Aggiorna stats ogni 15 secondi se la pagina è in focus (Firestore ha un costo per lettura)
+window.addEventListener('focus', updateStats);
+setInterval(updateStats, 15000);
+</script>
+</body>
+</html>

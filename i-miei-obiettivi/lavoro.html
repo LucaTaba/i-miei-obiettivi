@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lavoro">
+<title>Lavoro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh;padding-bottom:2.5rem;}
+.page{max-width:480px;margin:0 auto;padding:1.5rem 1.25rem 2rem;}
+h1{font-size:20px;font-weight:500;margin-bottom:1.2rem;}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid #e8e8e4;}
+.card-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;}
+input,textarea,select{width:100%;font-size:16px;padding:11px 13px;border:1px solid #e0e0e0;border-radius:10px;background:#fff;color:#1a1a1a;font-family:inherit;-webkit-appearance:none;margin-bottom:8px;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#bbb;}
+label{display:block;font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.btn{padding:14px;background:#1a5c5c;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:500;cursor:pointer;font-family:inherit;width:100%;-webkit-tap-highlight-color:transparent;}
+.btn:active{opacity:.75;}
+.btn-del{padding:5px 10px;background:none;border:1px solid #fcc;border-radius:8px;font-size:12px;color:#c55;cursor:pointer;font-family:inherit;}
+
+.project-banner{border-radius:14px;padding:18px 20px;margin-bottom:12px;background:#1a5c5c;color:#fff;}
+.pj-name{font-size:20px;font-weight:500;margin-bottom:4px;}
+.pj-sub{font-size:12px;opacity:.7;}
+.pj-edit{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;margin-top:10px;}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.stat-box{background:#f5f5f0;border-radius:10px;padding:12px;}
+.stat-val{font-size:22px;font-weight:500;}
+.stat-lbl{font-size:11px;color:#888;margin-top:2px;}
+
+.focus-sel{display:flex;gap:6px;margin-bottom:8px;}
+.focus-btn{flex:1;padding:10px 4px;border:1.5px solid #e0e0e0;border-radius:10px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;background:#fff;color:#888;text-align:center;}
+.focus-btn.active{background:#1a5c5c;border-color:#1a5c5c;color:#fff;}
+
+.entry-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0eb;font-size:13px;}
+.entry-row:last-child{border-bottom:none;}
+.entry-date{color:#bbb;min-width:44px;padding-top:2px;}
+.entry-txt{flex:1;}
+.entry-focus{font-weight:600;color:#1a5c5c;padding-top:2px;}
+.empty{text-align:center;font-size:13px;color:#bbb;padding:1.5rem 0;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 22px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:400;}
+.toast.show{opacity:1;}
+
+#auth-overlay{position:fixed;inset:0;background:#f5f5f0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;}
+#auth-overlay.hidden{display:none;}
+#auth-overlay .auth-title{font-size:22px;font-weight:500;margin-bottom:8px;}
+#auth-overlay .auth-sub{font-size:13px;color:#888;margin-bottom:24px;max-width:280px;}
+#auth-overlay .auth-btn{display:flex;align-items:center;gap:10px;padding:13px 22px;background:#1a1a1a;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;}
+#auth-overlay .auth-btn:active{opacity:.8;}
+#auth-overlay .auth-err{font-size:12px;color:#c55;margin-top:14px;max-width:280px;}
+#app-content{display:none;}
+#app-content.ready{display:block;}
+</style>
+</head>
+<body>
+
+<div id="auth-overlay">
+  <div class="auth-title">💼 Lavoro</div>
+  <div class="auth-sub">Accedi con Google per sincronizzare i tuoi dati tra i dispositivi.</div>
+  <button class="auth-btn" id="google-signin-btn">
+    <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#fff" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.56 2.7-3.87 2.7-6.62z"/><path fill="#fff" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.9v2.33A9 9 0 0 0 9 18z"/><path fill="#fff" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.9A9 9 0 0 0 0 9c0 1.45.35 2.83.9 4.03z"/><path fill="#fff" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .9 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58z"/></svg>
+    Accedi con Google
+  </button>
+  <div class="auth-err" id="auth-err"></div>
+</div>
+
+<div id="app-content">
+<div class="page">
+  <h1>💼 Lavoro</h1>
+
+  <div class="project-banner">
+    <div class="pj-name" id="pj-name">Nuovo progetto</div>
+    <div class="pj-sub" id="pj-sub">Imposta il nome del progetto attuale</div>
+    <button class="pj-edit" onclick="editProject()">Modifica progetto</button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box"><div class="stat-val" id="avgFocus">—</div><div class="stat-lbl">concentrazione media 7gg</div></div>
+    <div class="stat-box"><div class="stat-val" id="streak">0</div><div class="stat-lbl">giorni di fila con nota</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Nota di oggi</div>
+    <label>Data</label>
+    <input type="date" id="work-date">
+    <label>Come è andata la concentrazione?</label>
+    <div class="focus-sel" id="focus-sel"></div>
+    <label>Nota rapida</label>
+    <textarea id="work-note" rows="2" placeholder="cosa hai fatto, cosa ha funzionato o no" style="margin-bottom:0;resize:none;"></textarea>
+    <button class="btn" style="margin-top:12px;" onclick="addWork()">Salva nota</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Storico</div>
+    <div id="work-list"></div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAZb2LXBIGaU6glFoKt2xo1WdYB9mydAns",
+  authDomain: "miei-obiettivi-ce569.firebaseapp.com",
+  projectId: "miei-obiettivi-ce569",
+  storageBucket: "miei-obiettivi-ce569.firebasestorage.app",
+  messagingSenderId: "456419585687",
+  appId: "1:456419585687:web:955d4766bd09c43e6ec3d2"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const dbFs = getFirestore(fbApp);
+let uid = null;
+const APP_DOC = "lavoro";
+
+document.getElementById("google-signin-btn").addEventListener("click", () => {
+  document.getElementById("auth-err").textContent = "";
+  signInWithPopup(auth, new GoogleAuthProvider()).catch(err => {
+    document.getElementById("auth-err").textContent = "Accesso non riuscito. Riprova.";
+    console.error(err);
+  });
+});
+
+let DB = { project: "", projectSince: "", entries: [] };
+let selectedFocus = 3;
+
+async function dbLoad(){
+  try{
+    const snap = await getDoc(doc(dbFs,"users",uid,"apps",APP_DOC));
+    if(snap.exists()) DB = snap.data();
+    if(!DB.entries) DB.entries = [];
+  }catch(e){ console.error("Caricamento fallito", e); }
+}
+function dbSave(){
+  if(!uid) return;
+  setDoc(doc(dbFs,"users",uid,"apps",APP_DOC), DB).catch(e => console.error("Salvataggio fallito", e));
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    uid = user.uid;
+    await dbLoad();
+    document.getElementById("auth-overlay").classList.add("hidden");
+    document.getElementById("app-content").classList.add("ready");
+    document.getElementById("work-date").value = today();
+    renderFocusSel();
+    render();
+  } else {
+    uid = null;
+    document.getElementById("auth-overlay").classList.remove("hidden");
+    document.getElementById("app-content").classList.remove("ready");
+  }
+});
+
+function uid_(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function esc(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+function daysAgo(dateStr,n){ const diff=(new Date()-new Date(dateStr))/(1000*60*60*24); return diff<=n && diff>=-1; }
+function showToast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2500); }
+
+function editProject(){
+  const name = prompt("Nome del progetto attuale:", DB.project || "");
+  if(name === null) return;
+  DB.project = name.trim();
+  DB.projectSince = today();
+  dbSave(); render();
+}
+
+function renderFocusSel(){
+  document.getElementById("focus-sel").innerHTML = [1,2,3,4,5].map(n =>
+    `<button type="button" class="focus-btn ${n===selectedFocus?'active':''}" onclick="setFocus(${n})">${n}</button>`
+  ).join("");
+}
+function setFocus(n){ selectedFocus = n; renderFocusSel(); }
+
+function addWork(){
+  const date = document.getElementById("work-date").value || today();
+  const note = document.getElementById("work-note").value.trim();
+  DB.entries.push({id:uid_(), date, note, focus:selectedFocus});
+  document.getElementById("work-note").value = "";
+  dbSave(); render(); showToast("Nota salvata");
+}
+function delWork(id){
+  DB.entries = DB.entries.filter(x=>x.id!==id);
+  dbSave(); render();
+}
+
+function computeStreak(){
+  const dates = new Set(DB.entries.map(e=>e.date));
+  let streak = 0;
+  let d = new Date();
+  while(true){
+    const key = d.toISOString().slice(0,10);
+    if(dates.has(key)){ streak++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  return streak;
+}
+
+function render(){
+  document.getElementById("pj-name").textContent = DB.project || "Nessun progetto impostato";
+  document.getElementById("pj-sub").textContent = DB.project
+    ? `dal ${DB.projectSince || "—"}`
+    : "Imposta il nome del progetto attuale";
+
+  const week = DB.entries.filter(e=>daysAgo(e.date,7));
+  const avg = week.length ? (week.reduce((s,e)=>s+e.focus,0)/week.length).toFixed(1) : "—";
+  document.getElementById("avgFocus").textContent = avg;
+  document.getElementById("streak").textContent = computeStreak();
+
+  const sorted = [...DB.entries].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+  document.getElementById("work-list").innerHTML = sorted.length ? sorted.map(e => `
+    <div class="entry-row">
+      <span class="entry-date">${e.date.slice(5)}</span>
+      <span class="entry-txt">${esc(e.note || "—")}</span>
+      <span class="entry-focus">${e.focus}/5</span>
+      <button class="btn-del" onclick="delWork('${e.id}')">✕</button>
+    </div>`).join("") : '<div class="empty">Nessuna nota registrata ancora.</div>';
+}
+
+Object.assign(window, { editProject, setFocus, addWork, delWork });
+</script>
+</body>
+</html>

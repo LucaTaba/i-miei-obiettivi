@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Università">
+<title>Università</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh;padding-bottom:2.5rem;}
+.page{max-width:480px;margin:0 auto;padding:1.5rem 1.25rem 2rem;}
+h1{font-size:20px;font-weight:500;margin-bottom:1.2rem;}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid #e8e8e4;}
+.card-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;}
+input,textarea,select{width:100%;font-size:16px;padding:11px 13px;border:1px solid #e0e0e0;border-radius:10px;background:#fff;color:#1a1a1a;font-family:inherit;-webkit-appearance:none;margin-bottom:8px;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#bbb;}
+label{display:block;font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.btn{padding:14px;background:#6a4c93;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:500;cursor:pointer;font-family:inherit;width:100%;-webkit-tap-highlight-color:transparent;}
+.btn:active{opacity:.75;}
+.btn-sm{padding:7px 13px;background:none;border:1px solid #e0e0e0;border-radius:8px;font-size:13px;color:#888;cursor:pointer;font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
+.btn-del{padding:5px 10px;background:none;border:1px solid #fcc;border-radius:8px;font-size:12px;color:#c55;cursor:pointer;font-family:inherit;}
+
+.countdown-banner{border-radius:14px;padding:18px 20px;margin-bottom:12px;background:#6a4c93;color:#fff;}
+.cd-num{font-size:38px;font-weight:500;letter-spacing:-1.5px;line-height:1;}
+.cd-lbl{font-size:12px;opacity:.7;margin-top:6px;}
+
+.exam-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0eb;}
+.exam-row:last-child{border-bottom:none;}
+.exam-check{width:26px;height:26px;border-radius:50%;border:1.5px solid #e0e0e0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.exam-check.done{background:#6a4c93;border-color:#6a4c93;}
+.exam-check.done svg{display:block;}
+.exam-check svg{display:none;width:12px;height:12px;stroke:#fff;stroke-width:2.5;fill:none;}
+.exam-info{flex:1;}
+.exam-name{font-size:14px;font-weight:500;}
+.exam-name.done{text-decoration:line-through;color:#bbb;}
+.exam-date{font-size:12px;color:#bbb;margin-top:2px;}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.stat-box{background:#f5f5f0;border-radius:10px;padding:12px;}
+.stat-val{font-size:22px;font-weight:500;}
+.stat-lbl{font-size:11px;color:#888;margin-top:2px;}
+
+.entry-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f0eb;font-size:13px;}
+.entry-row:last-child{border-bottom:none;}
+.entry-date{color:#bbb;min-width:50px;}
+.entry-txt{flex:1;}
+.entry-hrs{font-weight:600;color:#6a4c93;}
+.empty{text-align:center;font-size:13px;color:#bbb;padding:1.5rem 0;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 22px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:400;}
+.toast.show{opacity:1;}
+
+#auth-overlay{position:fixed;inset:0;background:#f5f5f0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;}
+#auth-overlay.hidden{display:none;}
+#auth-overlay .auth-title{font-size:22px;font-weight:500;margin-bottom:8px;}
+#auth-overlay .auth-sub{font-size:13px;color:#888;margin-bottom:24px;max-width:280px;}
+#auth-overlay .auth-btn{display:flex;align-items:center;gap:10px;padding:13px 22px;background:#1a1a1a;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;}
+#auth-overlay .auth-btn:active{opacity:.8;}
+#auth-overlay .auth-err{font-size:12px;color:#c55;margin-top:14px;max-width:280px;}
+#app-content{display:none;}
+#app-content.ready{display:block;}
+</style>
+</head>
+<body>
+
+<div id="auth-overlay">
+  <div class="auth-title">🎓 Università</div>
+  <div class="auth-sub">Accedi con Google per sincronizzare i tuoi dati tra i dispositivi.</div>
+  <button class="auth-btn" id="google-signin-btn">
+    <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#fff" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.56 2.7-3.87 2.7-6.62z"/><path fill="#fff" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.9v2.33A9 9 0 0 0 9 18z"/><path fill="#fff" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.9A9 9 0 0 0 0 9c0 1.45.35 2.83.9 4.03z"/><path fill="#fff" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .9 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58z"/></svg>
+    Accedi con Google
+  </button>
+  <div class="auth-err" id="auth-err"></div>
+</div>
+
+<div id="app-content">
+<div class="page">
+  <h1>🎓 Università</h1>
+
+  <div class="countdown-banner">
+    <div class="cd-num" id="cd-num">—</div>
+    <div class="cd-lbl" id="cd-lbl">Aggiungi un esame per vedere il countdown</div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span class="card-title" style="margin-bottom:0;">Esami</span>
+    </div>
+    <div id="exam-list"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <input type="text" id="exam-name" placeholder="nome esame" style="flex:1;margin-bottom:0;">
+      <input type="date" id="exam-date" style="width:150px;margin-bottom:0;">
+    </div>
+    <button class="btn-sm" style="margin-top:8px;width:100%;text-align:center;" onclick="addExam()">+ aggiungi esame</button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box"><div class="stat-val" id="hoursWeek">0</div><div class="stat-lbl">ore studio questa settimana</div></div>
+    <div class="stat-box"><div class="stat-val" id="hoursTotal">0</div><div class="stat-lbl">ore studio totali</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Registra sessione di studio</div>
+    <label>Data</label>
+    <input type="date" id="study-date">
+    <label>Esame collegato (opzionale)</label>
+    <input type="text" id="study-exam" placeholder="es. Analisi 2">
+    <label>Ore</label>
+    <input type="number" id="study-hours" placeholder="2" step="0.5" min="0" inputmode="decimal">
+    <label>Note (opzionale)</label>
+    <textarea id="study-note" rows="2" placeholder="cosa hai studiato" style="margin-bottom:0;resize:none;"></textarea>
+    <button class="btn" style="margin-top:12px;" onclick="addStudy()">Salva sessione</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Sessioni recenti</div>
+    <div id="study-list"></div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAZb2LXBIGaU6glFoKt2xo1WdYB9mydAns",
+  authDomain: "miei-obiettivi-ce569.firebaseapp.com",
+  projectId: "miei-obiettivi-ce569",
+  storageBucket: "miei-obiettivi-ce569.firebasestorage.app",
+  messagingSenderId: "456419585687",
+  appId: "1:456419585687:web:955d4766bd09c43e6ec3d2"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const dbFs = getFirestore(fbApp);
+let uid = null;
+const APP_DOC = "universita";
+
+document.getElementById("google-signin-btn").addEventListener("click", () => {
+  document.getElementById("auth-err").textContent = "";
+  signInWithPopup(auth, new GoogleAuthProvider()).catch(err => {
+    document.getElementById("auth-err").textContent = "Accesso non riuscito. Riprova.";
+    console.error(err);
+  });
+});
+
+let DB = { exams: [], sessions: [] };
+
+async function dbLoad(){
+  try{
+    const snap = await getDoc(doc(dbFs,"users",uid,"apps",APP_DOC));
+    if(snap.exists()) DB = snap.data();
+    if(!DB.exams) DB.exams = [];
+    if(!DB.sessions) DB.sessions = [];
+  }catch(e){ console.error("Caricamento fallito", e); }
+}
+function dbSave(){
+  if(!uid) return;
+  setDoc(doc(dbFs,"users",uid,"apps",APP_DOC), DB).catch(e => console.error("Salvataggio fallito", e));
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    uid = user.uid;
+    await dbLoad();
+    document.getElementById("auth-overlay").classList.add("hidden");
+    document.getElementById("app-content").classList.add("ready");
+    document.getElementById("study-date").value = today();
+    render();
+  } else {
+    uid = null;
+    document.getElementById("auth-overlay").classList.remove("hidden");
+    document.getElementById("app-content").classList.remove("ready");
+  }
+});
+
+function uid_(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function esc(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+function daysAgo(dateStr,n){ const diff=(new Date()-new Date(dateStr))/(1000*60*60*24); return diff<=n && diff>=-1; }
+function showToast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2500); }
+
+function addExam(){
+  const name = document.getElementById("exam-name").value.trim();
+  const date = document.getElementById("exam-date").value;
+  if(!name) return;
+  DB.exams.push({id:uid_(), name, date, done:false});
+  document.getElementById("exam-name").value = "";
+  document.getElementById("exam-date").value = "";
+  dbSave(); render(); showToast("Esame aggiunto");
+}
+function toggleExam(id){
+  const e = DB.exams.find(x=>x.id===id);
+  if(e){ e.done = !e.done; dbSave(); render(); }
+}
+function delExam(id){
+  DB.exams = DB.exams.filter(x=>x.id!==id);
+  dbSave(); render();
+}
+function addStudy(){
+  const date = document.getElementById("study-date").value || today();
+  const exam = document.getElementById("study-exam").value.trim();
+  const hours = parseFloat(document.getElementById("study-hours").value);
+  const note = document.getElementById("study-note").value.trim();
+  if(!hours) { showToast("Inserisci le ore"); return; }
+  DB.sessions.push({id:uid_(), date, exam, hours, note});
+  document.getElementById("study-exam").value = "";
+  document.getElementById("study-hours").value = "";
+  document.getElementById("study-note").value = "";
+  dbSave(); render(); showToast(`+${hours}h registrate`);
+}
+function delStudy(id){
+  DB.sessions = DB.sessions.filter(x=>x.id!==id);
+  dbSave(); render();
+}
+
+function render(){
+  const upcoming = DB.exams.filter(e=>!e.done && e.date).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  if(upcoming){
+    const days = Math.ceil((new Date(upcoming.date) - new Date()) / (1000*60*60*24));
+    document.getElementById("cd-num").textContent = days >= 0 ? days : "0";
+    document.getElementById("cd-lbl").textContent = days >= 0 ? `giorni a "${upcoming.name}"` : `"${upcoming.name}" era il ${upcoming.date}`;
+  } else {
+    document.getElementById("cd-num").textContent = "—";
+    document.getElementById("cd-lbl").textContent = "Aggiungi un esame per vedere il countdown";
+  }
+
+  const examSorted = [...DB.exams].sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));
+  document.getElementById("exam-list").innerHTML = examSorted.length ? examSorted.map(e => `
+    <div class="exam-row">
+      <button class="exam-check ${e.done?'done':''}" onclick="toggleExam('${e.id}')"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></button>
+      <div class="exam-info">
+        <div class="exam-name ${e.done?'done':''}">${esc(e.name)}</div>
+        <div class="exam-date">${e.date || "senza data"}</div>
+      </div>
+      <button class="btn-del" onclick="delExam('${e.id}')">✕</button>
+    </div>`).join("") : '<div class="empty">Nessun esame aggiunto ancora.</div>';
+
+  const weekSessions = DB.sessions.filter(s=>daysAgo(s.date,7));
+  const hoursWeek = weekSessions.reduce((s,e)=>s+e.hours,0);
+  const hoursTotal = DB.sessions.reduce((s,e)=>s+e.hours,0);
+  document.getElementById("hoursWeek").textContent = Math.round(hoursWeek*10)/10;
+  document.getElementById("hoursTotal").textContent = Math.round(hoursTotal*10)/10;
+
+  const sessSorted = [...DB.sessions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
+  document.getElementById("study-list").innerHTML = sessSorted.length ? sessSorted.map(s => `
+    <div class="entry-row">
+      <span class="entry-date">${s.date.slice(5)}</span>
+      <span class="entry-txt">${esc(s.exam || s.note || "sessione di studio")}</span>
+      <span class="entry-hrs">${s.hours}h</span>
+      <button class="btn-del" onclick="delStudy('${s.id}')">✕</button>
+    </div>`).join("") : '<div class="empty">Nessuna sessione registrata ancora.</div>';
+}
+
+Object.assign(window, { addExam, toggleExam, delExam, addStudy, delStudy });
+</script>
+</body>
+</html>

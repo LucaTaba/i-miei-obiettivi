@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Relazioni">
+<title>Relazioni 🌱</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh;padding-bottom:5.5rem;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#161b22;border-top:1px solid #30363d;display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);}
+.nav-btn{flex:1;padding:11px 2px 9px;background:none;border:none;font-family:inherit;font-size:9.5px;color:#7d8590;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;-webkit-tap-highlight-color:transparent;}
+.nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.nav-btn.active{color:#58a6ff;}
+.page{display:none;max-width:520px;margin:0 auto;padding:1.4rem 1.2rem 2rem;}
+.page.active{display:block;}
+h1{font-size:20px;font-weight:600;margin-bottom:1.1rem;color:#e6edf3;}
+.card{background:#161b22;border-radius:14px;padding:15px;margin-bottom:11px;border:1px solid #30363d;}
+.card-title{font-size:10.5px;font-weight:600;color:#7d8590;text-transform:uppercase;letter-spacing:.055em;margin-bottom:11px;}
+.banner{background:linear-gradient(135deg,#e85d75 0%,#d946a6 100%);color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+.banner-main{font-size:30px;font-weight:600;letter-spacing:-1px;line-height:1;}
+.banner-label{font-size:11px;opacity:.75;margin-top:2px;}
+.banner-right{text-align:right;}
+.lv-emoji{font-size:22px;}
+.lv-nome{font-size:13px;font-weight:600;}
+.lv-sub{font-size:11px;opacity:.75;margin-top:2px;}
+
+.btn{padding:13px;background:#238636;color:#fff;border:none;border-radius:11px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;width:100%;-webkit-tap-highlight-color:transparent;}
+.btn:active{opacity:.75;}
+.btn-pink{background:#d946a6;}
+.btn-sm{padding:6px 12px;background:none;border:1px solid #30363d;border-radius:8px;font-size:12.5px;color:#7d8590;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn-sm:active{background:#21262d;}
+
+.azione-card{background:#161b22;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #30363d;display:flex;gap:12px;align-items:flex-start;}
+.azione-icon{font-size:24px;flex-shrink:0;}
+.azione-content{flex:1;}
+.azione-title{font-size:14px;font-weight:600;color:#e6edf3;margin-bottom:3px;}
+.azione-xp{font-size:12px;color:#7d8590;margin-bottom:8px;}
+.azione-btn{padding:7px 12px;background:#238636;color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;}
+.azione-btn:active{opacity:.8;}
+
+.studio-item{background:#161b22;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #30363d;display:flex;gap:12px;align-items:center;}
+.studio-checkbox{width:24px;height:24px;border-radius:6px;border:1.5px solid #30363d;background:#0d1117;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:all .15s;}
+.studio-checkbox.done{background:#238636;border-color:#238636;}
+.studio-checkbox svg{display:none;width:12px;height:12px;stroke:#fff;stroke-width:2.5;fill:none;}
+.studio-checkbox.done svg{display:block;}
+.studio-text{flex:1;font-size:14px;color:#e6edf3;cursor:pointer;}
+.studio-text.done{text-decoration:line-through;color:#7d8590;}
+.studio-xp{font-size:11px;color:#7d8590;}
+
+.prog-bar{height:5px;background:#21262d;border-radius:3px;overflow:hidden;margin:5px 0;}
+.prog-fill{height:100%;background:#238636;border-radius:3px;transition:width .35s;}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;color:#7d8590;margin-bottom:3px;}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px;}
+.stat-box{background:#21262d;border-radius:10px;padding:11px;}
+.stat-val{font-size:21px;font-weight:600;color:#d946a6;}
+.stat-lbl{font-size:10.5px;color:#7d8590;margin-top:2px;}
+
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(4px);background:#238636;color:#fff;padding:9px 20px;border-radius:20px;font-size:13.5px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:500;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.empty{text-align:center;font-size:13px;color:#7d8590;padding:1.8rem 0;}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:flex;align-items:flex-end;}
+.modal-bg.hidden{display:none;}
+.modal{background:#161b22;border-radius:20px 20px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom));width:100%;max-height:92vh;overflow-y:auto;border-top:1px solid #30363d;}
+.modal h2{font-size:16px;font-weight:600;margin-bottom:14px;color:#e6edf3;}
+.modal-close{float:right;background:none;border:none;font-size:24px;color:#7d8590;cursor:pointer;margin-top:-4px;line-height:1;}
+label{display:block;font-size:10.5px;font-weight:600;color:#7d8590;text-transform:uppercase;letter-spacing:.055em;margin-bottom:5px;margin-top:8px;}
+textarea{width:100%;font-size:14px;padding:10px 12px;border:1px solid #30363d;border-radius:10px;background:#0d1117;color:#e6edf3;font-family:inherit;resize:vertical;margin-bottom:8px;}
+textarea:focus{outline:none;border-color:#d946a6;}
+textarea::placeholder{color:#7d8590;}
+
+.livelli-preview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.lv-card{border-radius:12px;padding:14px;text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.lv-card-emoji{font-size:20px;}
+.lv-card-nome{font-size:12px;font-weight:600;}
+.lv-card-xp{font-size:10px;opacity:.7;}
+.lv-card.locked{opacity:.4;}
+</style>
+</head>
+<body>
+
+<div class="modal-bg hidden" id="modal-azione">
+  <div class="modal">
+    <button class="modal-close" onclick="chiudiModalAzione()">×</button>
+    <h2>📝 Registra Azione</h2>
+    <label>Quale azione hai fatto?</label>
+    <textarea id="azione-desc" placeholder="es. Ho cenato con Marco senza il telefono..." rows="3"></textarea>
+    <label>Note (opzionale)</label>
+    <textarea id="azione-note" placeholder="Come ti sei sentito? Cosa hai imparato?" rows="2"></textarea>
+    <button class="btn btn-pink" onclick="salvaAzione()">Registra</button>
+  </div>
+</div>
+
+<div class="page active" id="page-home">
+  <h1>Relazioni 🌱</h1>
+  <div class="banner">
+    <div>
+      <div class="banner-main" id="home-xp">0</div>
+      <div class="banner-label">XP totali</div>
+    </div>
+    <div class="banner-right">
+      <div class="lv-emoji" id="home-lv-emoji">🌱</div>
+      <div class="lv-nome" id="home-lv-nome">Inizio</div>
+      <div class="lv-sub">Keep connecting!</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Ultimi XP</div>
+    <div id="home-ultimi" style="font-size:13px;color:#7d8590;line-height:1.8;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Accesso rapido</div>
+    <button class="btn" style="margin-bottom:8px;" onclick="goPage('azioni',document.getElementById('nav-azioni'));renderAzioni();">⚡ Registra azione</button>
+    <button class="btn btn-pink" onclick="apriModalAzione()">+ Nuovo</button>
+  </div>
+</div>
+
+<div class="page" id="page-azioni">
+  <h1>Azioni ⚡</h1>
+  <div style="margin-bottom:14px;">
+    <button class="btn btn-pink" onclick="apriModalAzione()">+ Registra azione</button>
+  </div>
+  <div id="azioni-list"></div>
+</div>
+
+<div class="page" id="page-studio">
+  <h1>Studio 📖</h1>
+  <div style="margin-bottom:14px;">
+    <div style="font-size:12px;color:#7d8590;line-height:1.6;">Completa gli argomenti che vuoi approfondire. Studia come preferisci (articoli, video, ChatGPT, libri...) e spunta quando hai finito.</div>
+  </div>
+  <div id="studio-list"></div>
+</div>
+
+<div class="page" id="page-stats">
+  <h1>Progressi 📊</h1>
+  <div id="stats-content"></div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" id="nav-home" onclick="goPage('home',this);renderHome();">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+  </button>
+  <button class="nav-btn" id="nav-azioni" onclick="goPage('azioni',this);renderAzioni();">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Azioni
+  </button>
+  <button class="nav-btn" id="nav-studio" onclick="goPage('studio',this);renderStudio();">
+    <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Studio
+  </button>
+  <button class="nav-btn" id="nav-stats" onclick="goPage('stats',this);renderStats();">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Progressi
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const AZIONI_DISPONIBILI = [
+  {id:'a1', title:'Incontrare un amico senza telefono', emoji:'☕', xp:20},
+  {id:'a2', title:'Aiutare in famiglia', emoji:'👨‍👩‍👧', xp:25},
+  {id:'a3', title:'Conoscere una persona nuova', emoji:'🆕', xp:30},
+  {id:'a4', title:'Contattare un amico per primo', emoji:'💬', xp:15},
+  {id:'a5', title:'Ascoltare veramente qualcuno', emoji:'🎧', xp:20},
+  {id:'a6', title:'Sorprendere/regalare qualcosa', emoji:'🎁', xp:25},
+  {id:'a7', title:'Prendere un caffè con qualcuno', emoji:'☕', xp:15},
+];
+
+const STUDIO_TOPICS = [
+  'Impara a migliorare la tua empatia',
+  'Come ascoltare veramente',
+  'Resistere al cellulare durante le interazioni',
+  'Leggere il linguaggio del corpo',
+  'Come iniziare una conversazione',
+  'Domande buone che fanno connettere',
+  'Vulnerabilità: quando e come',
+  'Presence: stare al 100% con l\'altro',
+  'Gestire l\'ansia sociale',
+  'Come essere se stesso senza filtri',
+];
+
+const LIVELLI = [
+  {min:0,next:100,nome:"Inizio",emoji:"🌱",color:"#238636"},
+  {min:100,next:250,nome:"Connessione",emoji:"🤝",color:"#1f6feb"},
+  {min:250,next:450,nome:"Empatia",emoji:"❤️",color:"#d946a6"},
+  {min:450,next:700,nome:"Presence",emoji:"👁️",color:"#8957e5"},
+  {min:700,next:1000,nome:"Vulnerabilità",emoji:"🔓",color:"#f78166"},
+  {min:1000,next:1500,nome:"Autenticità",emoji:"🎭",color:"#da3633"},
+  {min:1500,next:Infinity,nome:"Maestro",emoji:"👑",color:"#f0883e"},
+];
+
+function getLv(pts){return LIVELLI.slice().reverse().find(l=>pts>=l.min)||LIVELLI[0];}
+
+let DB={xpTot:0,azioni:[],studioDone:{}};
+function dbLoad(){const r=localStorage.getItem("relazioni_app_v1");if(r)try{DB=JSON.parse(r);}catch(e){}}
+function dbSave(){localStorage.setItem("relazioni_app_v1",JSON.stringify(DB));}
+dbLoad();
+
+function goPage(id,btn){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));document.getElementById("page-"+id).classList.add("active");if(btn)btn.classList.add("active");}
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800);}
+function addXP(n,msg){DB.xpTot=(DB.xpTot||0)+n;dbSave();showToast(`+${n} XP — ${msg}`);updateHome();}
+
+function updateHome(){
+  const tot=DB.xpTot||0;const lv=getLv(tot);
+  const el=id=>document.getElementById(id);
+  if(el("home-xp"))el("home-xp").textContent=tot.toLocaleString("it-IT");
+  if(el("home-lv-emoji"))el("home-lv-emoji").textContent=lv.emoji;
+  if(el("home-lv-nome"))el("home-lv-nome").textContent=lv.nome;
+}
+
+function renderHome(){
+  updateHome();
+  const ultimi=(DB.azioni||[]).slice(-3).reverse().map(a=>`<div style="margin-bottom:8px;"><span style="font-weight:600;">${a.emoji} ${a.azione}</span><br><span style="font-size:11px;">+${a.xp} XP — ${new Date(a.ts).toLocaleDateString('it-IT')}</span></div>`).join('');
+  const el=document.getElementById("home-ultimi");
+  el.innerHTML=ultimi||'<div class="empty">Nessuna azione ancora. Inizia! 🚀</div>';
+}
+
+function apriModalAzione(){
+  document.getElementById("azione-desc").value="";
+  document.getElementById("azione-note").value="";
+  document.getElementById("modal-azione").classList.remove("hidden");
+}
+function chiudiModalAzione(){document.getElementById("modal-azione").classList.add("hidden");}
+document.getElementById("modal-azione").addEventListener("click",e=>{if(e.target===document.getElementById("modal-azione"))chiudiModalAzione();});
+
+function salvaAzione(){
+  const desc=document.getElementById("azione-desc").value.trim();
+  if(!desc){showToast("Descrivi l'azione!");return;}
+  const note=document.getElementById("azione-note").value.trim();
+  
+  // Calcola XP in base alla descrizione
+  let xp=20;
+  AZIONI_DISPONIBILI.forEach(a=>{
+    if(desc.toLowerCase().includes(a.title.toLowerCase())){xp=a.xp;}
+  });
+  
+  // Assegna emoji
+  let emoji='⚡';
+  AZIONI_DISPONIBILI.forEach(a=>{
+    if(desc.toLowerCase().includes(a.title.toLowerCase())){emoji=a.emoji;}
+  });
+
+  if(!DB.azioni)DB.azioni=[];
+  DB.azioni.push({azione:desc,note,xp,emoji,ts:Date.now()});
+  dbSave();chiudiModalAzione();addXP(xp,"azione registrata!");renderAzioni();
+}
+
+function renderAzioni(){
+  const el=document.getElementById("azioni-list");
+  const list=AZIONI_DISPONIBILI.map(a=>`
+    <div class="azione-card">
+      <div class="azione-icon">${a.emoji}</div>
+      <div class="azione-content">
+        <div class="azione-title">${a.title}</div>
+        <div class="azione-xp">+${a.xp} XP</div>
+        <button class="azione-btn" onclick="apriModalAzione()">Registra</button>
+      </div>
+    </div>
+  `).join("");
+  el.innerHTML=list;
+}
+
+function renderStudio(){
+  const el=document.getElementById("studio-list");
+  const list=STUDIO_TOPICS.map((t,i)=>{
+    const id='s'+i;
+    const done=DB.studioDone[id];
+    return`<div class="studio-item">
+      <div class="studio-checkbox ${done?'done':''}" onclick="toggleStudio('${id}')">
+        <svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg>
+      </div>
+      <div class="studio-text ${done?'done':''}" onclick="toggleStudio('${id}')">${t}</div>
+      <span class="studio-xp">${done?'✓':'+15'}</span>
+    </div>`;
+  }).join("");
+  el.innerHTML=list;
+}
+
+function toggleStudio(id){
+  if(DB.studioDone[id]){DB.studioDone[id]=false;DB.xpTot=Math.max(0,(DB.xpTot||0)-15);}
+  else{DB.studioDone[id]=true;addXP(15,"argomento completato! 📖");return;}
+  dbSave();renderStudio();updateHome();
+}
+
+function renderStats(){
+  const el=document.getElementById("stats-content");
+  const pts=DB.xpTot||0;
+  const lv=getLv(pts);
+  const lvIdx=LIVELLI.indexOf(lv);
+  const pct=lv.next<Infinity?Math.min(100,Math.round((pts-lv.min)/(lv.next-lv.min)*100)):100;
+  const nextLv=LIVELLI[lvIdx+1];
+  const azioniTot=(DB.azioni||[]).length;
+  const studioDone=Object.values(DB.studioDone||{}).filter(Boolean).length;
+  const xpDaAzioni=(DB.azioni||[]).reduce((s,a)=>s+a.xp,0);
+
+  const lvPreview=LIVELLI.map(l=>{
+    const iC=l===lv,iP=LIVELLI.indexOf(l)<lvIdx;
+    return`<div class="lv-card" style="background:${l.color};opacity:${iP?1:iC?1:.5};">
+      <div class="lv-card-emoji">${l.emoji}</div>
+      <div class="lv-card-nome">${l.nome}${iC?' ✓':''}</div>
+      <div class="lv-card-xp">${l.min} XP</div>
+    </div>`;
+  }).join("");
+
+  el.innerHTML=`
+    <div class="card" style="background:${lv.color};color:#fff;padding:20px;">
+      <div style="font-size:28px;font-weight:600;margin-bottom:4px;">${pts.toLocaleString("it-IT")} XP</div>
+      <div style="font-size:14px;margin-bottom:12px;">${lv.emoji} ${lv.nome}</div>
+      ${nextLv?`<div style="font-size:11px;opacity:.8;margin-bottom:8px;">${pct}% verso ${nextLv.nome} ${nextLv.emoji}</div>
+      <div class="prog-bar" style="background:rgba(0,0,0,.3);height:6px;"><div class="prog-fill" style="width:${pct}%;background:rgba(255,255,255,.8);"></div></div>`:
+      `<div style="font-size:11px;opacity:.8;">Livello massimo raggiunto! 👑</div>`}
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val">${azioniTot}</div><div class="stat-lbl">Azioni</div></div>
+      <div class="stat-box"><div class="stat-val">${studioDone}/${STUDIO_TOPICS.length}</div><div class="stat-lbl">Studio</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Livelli</div>
+      <div class="livelli-preview">${lvPreview}</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Guida XP</div>
+      <div style="font-size:13px;color:#7d8590;line-height:1.9;">
+        ⚡ Azioni: 15–30 XP ciascuna<br>
+        📖 Argomento Studio: +15 XP
+      </div>
+    </div>
+  `;
+}
+
+renderHome();updateHome();
+</script>
+</body>
+</html>

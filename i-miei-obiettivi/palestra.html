@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Allenamento">
+<title>Allenamento</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh;padding-bottom:5rem;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e8e8e4;display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);}
+.nav-btn{flex:1;padding:12px 2px 10px;background:none;border:none;font-family:inherit;font-size:9.5px;color:#bbb;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;-webkit-tap-highlight-color:transparent;}
+.nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.nav-btn.active{color:#1a1a1a;}
+.page{display:none;max-width:480px;margin:0 auto;padding:1.5rem 1.25rem 2rem;}
+.page.active{display:block;}
+h1{font-size:20px;font-weight:500;margin-bottom:1.2rem;}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid #e8e8e4;}
+.card-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;}
+input,textarea,select{width:100%;font-size:16px;padding:11px 13px;border:1px solid #e0e0e0;border-radius:10px;background:#fff;color:#1a1a1a;font-family:inherit;-webkit-appearance:none;margin-bottom:8px;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#bbb;}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:32px;}
+label{display:block;font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.btn{padding:14px;background:#1a1a1a;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:500;cursor:pointer;font-family:inherit;width:100%;-webkit-tap-highlight-color:transparent;}
+.btn:active{opacity:.75;}
+.btn-run{background:#1a5c2d;}
+.btn-sm{padding:7px 13px;background:none;border:1px solid #e0e0e0;border-radius:8px;font-size:13px;color:#888;cursor:pointer;font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
+.btn-sm:active{background:#f5f5f0;}
+.btn-del{padding:5px 10px;background:none;border:1px solid #fcc;border-radius:8px;font-size:12px;color:#c55;cursor:pointer;font-family:inherit;}
+
+/* MODE SWITCH */
+.mode-switch{display:flex;gap:0;margin-bottom:18px;background:#f0f0eb;border-radius:12px;padding:3px;}
+.mode-btn{flex:1;padding:9px;border:none;border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:#888;-webkit-tap-highlight-color:transparent;transition:all .2s;}
+.mode-btn.active{background:#1a1a1a;color:#fff;}
+.mode-btn.active.run{background:#1a5c2d;}
+
+/* FILTRO */
+.filtro-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none;}
+.filtro-scroll::-webkit-scrollbar{display:none;}
+.filtro-chip{flex-shrink:0;padding:8px 16px;border-radius:20px;border:1.5px solid #e0e0e0;background:#fff;font-size:13px;font-weight:500;color:#888;cursor:pointer;white-space:nowrap;}
+.filtro-chip.active{background:#1a1a1a;border-color:#1a1a1a;color:#fff;}
+.filtro-chip.run-chip.active{background:#1a5c2d;border-color:#1a5c2d;}
+.filtro-chip.add-chip{border-style:dashed;color:#bbb;}
+
+/* SCORE */
+.score-banner{border-radius:14px;padding:16px 20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+.score-banner.gym{background:#1a1a1a;color:#fff;}
+.score-banner.run{background:#1a5c2d;color:#fff;}
+.score-main{font-size:30px;font-weight:500;letter-spacing:-1px;}
+.score-label{font-size:11px;opacity:.6;margin-top:1px;}
+.score-right{text-align:right;}
+.score-total{font-size:17px;font-weight:500;}
+.score-total-label{font-size:11px;opacity:.6;margin-top:1px;}
+
+/* TAGS */
+.bonus-tag{display:inline-block;background:#2d7a4f;color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-left:4px;}
+.pr-tag{display:inline-block;background:#b07d10;color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-left:4px;}
+.tipo-tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;margin-right:4px;}
+.tipo-facile{background:#e8f5e9;color:#2e7d32;}
+.tipo-lungo{background:#e3f2fd;color:#1565c0;}
+.tipo-ripetute{background:#fce4ec;color:#c62828;}
+
+/* ESERCIZI GYM */
+.es-block{border-bottom:1px solid #f0f0eb;padding:14px 0;}
+.es-block:last-child{border-bottom:none;}
+.es-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.es-nome{font-size:15px;font-weight:500;}
+.es-sub{font-size:11px;color:#bbb;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.diff-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;}
+.d1{background:#e8f5e9;color:#2e7d32;}.d2{background:#e3f2fd;color:#1565c0;}.d3{background:#fff3e0;color:#e65100;}.d4{background:#fce4ec;color:#c62828;}.d5{background:#f3e5f5;color:#6a1b9a;}
+.serie-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+.serie-num{font-size:12px;color:#bbb;min-width:18px;text-align:center;}
+.serie-inputs{display:flex;align-items:center;gap:6px;flex:1;}
+.kg-input{width:72px!important;font-size:15px;padding:9px 8px;text-align:center;margin-bottom:0;font-weight:500;}
+.rip-input{width:60px!important;font-size:15px;padding:9px 8px;text-align:center;margin-bottom:0;}
+.x-sep{font-size:13px;color:#bbb;flex-shrink:0;}
+.unit-lbl{font-size:11px;color:#bbb;flex-shrink:0;}
+.check-circle{width:34px;height:34px;border-radius:50%;border:1.5px solid #e0e0e0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.check-circle.done{background:#1a1a1a;border-color:#1a1a1a;}
+.check-circle.done svg{display:block;}
+.check-circle svg{display:none;width:13px;height:13px;stroke:#fff;stroke-width:2.5;fill:none;}
+.es-pts{font-size:12px;color:#888;margin-top:6px;text-align:right;}
+
+/* RUN FORM */
+.run-input-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;}
+.run-input-grid .field label{margin-bottom:4px;}
+.run-input-full{margin-bottom:4px;}
+.run-tipo-sel{display:flex;gap:8px;margin-bottom:12px;}
+.run-tipo-btn{flex:1;padding:10px 4px;border:1.5px solid #e0e0e0;border-radius:10px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;background:#fff;color:#888;text-align:center;}
+.run-tipo-btn.active-facile{background:#e8f5e9;border-color:#4caf50;color:#2e7d32;}
+.run-tipo-btn.active-lungo{background:#e3f2fd;border-color:#2196f3;color:#1565c0;}
+.run-tipo-btn.active-ripetute{background:#fce4ec;border-color:#e91e63;color:#c62828;}
+
+/* STORIA */
+.al-card{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;border:1px solid #e8e8e4;}
+.al-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+.al-date{font-size:12px;color:#bbb;}
+.al-giorno{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;}
+.al-score{font-size:22px;font-weight:500;margin-bottom:6px;}
+.al-es{font-size:13px;color:#555;margin-bottom:3px;}
+.al-run-stats{display:flex;gap:12px;margin-top:6px;flex-wrap:wrap;}
+.run-stat{font-size:12px;color:#555;}
+.run-stat span{font-weight:600;color:#1a5c2d;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.stat-box{background:#f5f5f0;border-radius:10px;padding:12px;}
+.stat-val{font-size:22px;font-weight:500;}
+.stat-lbl{font-size:11px;color:#888;margin-top:2px;}
+.stat-box.run-box{background:#f0f7f2;}
+.stat-box.run-box .stat-val{color:#1a5c2d;}
+.pr-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f0f0eb;font-size:14px;}
+.pr-row:last-child{border-bottom:none;}
+
+/* SETTIMANE volume chart */
+.week-bar-wrap{margin-bottom:4px;}
+.week-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.week-lbl{font-size:11px;color:#888;min-width:52px;text-align:right;}
+.week-bar-bg{flex:1;height:20px;background:#f0f0eb;border-radius:4px;overflow:hidden;}
+.week-bar-fill{height:100%;border-radius:4px;background:#1a5c2d;transition:width .4s;}
+.week-km{font-size:11px;font-weight:600;color:#1a5c2d;min-width:40px;}
+
+/* LIVELLO */
+.lv-card{border-radius:14px;padding:18px 20px;margin-bottom:12px;color:#fff;}
+.lv-emoji{font-size:28px;margin-bottom:6px;}
+.lv-nome{font-size:14px;font-weight:600;opacity:.85;margin-bottom:4px;}
+.lv-pts{font-size:38px;font-weight:500;letter-spacing:-1.5px;line-height:1;}
+.lv-sub{font-size:12px;opacity:.6;margin:6px 0 14px;}
+.lv-bar-bg{height:6px;border-radius:3px;overflow:hidden;}
+.lv-bar-fill{height:100%;border-radius:3px;background:rgba(255,255,255,.8);}
+.lv-next{font-size:11px;opacity:.6;margin-bottom:5px;}
+
+/* GIORNI */
+.giorno-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0eb;}
+.giorno-row:last-child{border-bottom:none;}
+.giorno-nome{font-size:14px;font-weight:500;}
+.tag-chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:#f0f0eb;color:#666;margin:2px 2px 0 0;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;display:flex;align-items:flex-end;}
+.modal-bg.hidden{display:none;}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:24px 20px 36px;width:100%;max-height:85vh;overflow-y:auto;}
+.modal h2{font-size:17px;font-weight:500;margin-bottom:16px;}
+.modal-close{float:right;background:none;border:none;font-size:24px;color:#bbb;cursor:pointer;margin-top:-4px;line-height:1;}
+.gruppo-check-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0eb;cursor:pointer;}
+.gruppo-check-row:last-child{border-bottom:none;}
+.gruppo-check{width:22px;height:22px;border-radius:6px;border:1.5px solid #e0e0e0;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.gruppo-check.on{background:#1a1a1a;border-color:#1a1a1a;}
+.gruppo-check.on svg{display:block;}
+.gruppo-check svg{display:none;width:12px;height:12px;stroke:#fff;stroke-width:2.5;fill:none;}
+
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 22px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:400;}
+.toast.show{opacity:1;}
+.empty{text-align:center;font-size:13px;color:#bbb;padding:2rem 0;}
+.section-sep{font-size:11px;font-weight:600;color:#bbb;text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px;}
+
+/* AUTH OVERLAY */
+#auth-overlay{position:fixed;inset:0;background:#f5f5f0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;}
+#auth-overlay.hidden{display:none;}
+#auth-overlay .auth-title{font-size:22px;font-weight:500;margin-bottom:8px;}
+#auth-overlay .auth-sub{font-size:13px;color:#888;margin-bottom:24px;max-width:280px;}
+#auth-overlay .auth-btn{display:flex;align-items:center;gap:10px;padding:13px 22px;background:#1a1a1a;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;}
+#auth-overlay .auth-btn:active{opacity:.8;}
+#auth-overlay .auth-err{font-size:12px;color:#c55;margin-top:14px;max-width:280px;}
+#app-content{display:none;}
+#app-content.ready{display:block;}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-overlay">
+  <div class="auth-title">🏋️ Allenamento</div>
+  <div class="auth-sub">Accedi con Google per sincronizzare i tuoi dati tra i dispositivi.</div>
+  <button class="auth-btn" id="google-signin-btn">
+    <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#fff" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.56 2.7-3.87 2.7-6.62z"/><path fill="#fff" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.9v2.33A9 9 0 0 0 9 18z"/><path fill="#fff" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.9A9 9 0 0 0 0 9c0 1.45.35 2.83.9 4.03z"/><path fill="#fff" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .9 4.97L3.95 7.3C4.66 5.17 6.65 3.58 9 3.58z"/></svg>
+    Accedi con Google
+  </button>
+  <div class="auth-err" id="auth-err"></div>
+</div>
+
+<div id="app-content">
+
+<!-- MODAL GIORNO -->
+<div class="modal-bg hidden" id="modal-bg" onclick="chiudiModalClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="chiudiModal()">×</button>
+    <h2 id="modal-title">Nuovo giorno</h2>
+    <label>Nome del giorno</label>
+    <input type="text" id="modal-nome" placeholder="es. Petto & Tricipiti">
+    <label style="margin-top:4px;">Gruppi muscolari</label>
+    <div id="modal-gruppi"></div>
+    <button class="btn" style="margin-top:16px;" onclick="salvaGiorno()">Salva</button>
+  </div>
+</div>
+
+<!-- PAGE: OGGI -->
+<div class="page active" id="page-oggi">
+  <h1 id="oggi-title">Allenamento</h1>
+
+  <!-- mode switch -->
+  <div class="mode-switch">
+    <button class="mode-btn active" id="mode-gym" onclick="setMode('gym')">🏋️ Palestra</button>
+    <button class="mode-btn" id="mode-run" onclick="setMode('run')">🏃 Corsa</button>
+  </div>
+
+  <!-- GYM section -->
+  <div id="gym-section">
+    <div class="filtro-scroll" id="filtro-chips"></div>
+    <div class="score-banner gym">
+      <div><div class="score-main" id="score-live">0</div><div class="score-label">punti questa seduta</div></div>
+      <div class="score-right"><div class="score-total" id="score-totale">0</div><div class="score-total-label">punti totali palestra</div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span class="card-title" style="margin-bottom:0;">Esercizi</span>
+        <button class="btn-sm" onclick="toggleAddEs()">+ aggiungi</button>
+      </div>
+      <div id="add-es-form" style="display:none;background:#f5f5f0;border-radius:10px;padding:12px;margin-bottom:12px;">
+        <label>Nome esercizio</label>
+        <input type="text" id="new-es-nome" placeholder="es. Panca inclinata">
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <div style="flex:1;"><label>Serie</label><input type="number" id="new-es-serie" value="4" min="1" max="10" style="margin-bottom:0;"></div>
+          <div style="flex:1;"><label>Gruppo</label>
+            <select id="new-es-gruppo" onchange="aggiornaDiff()" style="margin-bottom:0;">
+              <option>Petto</option><option>Schiena</option><option>Gambe</option>
+              <option>Spalle</option><option>Tricipiti</option><option>Bicipiti</option><option>Core</option><option>Altro</option>
+            </select>
+          </div>
+        </div>
+        <label>Difficoltà</label>
+        <select id="new-es-diff" style="margin-bottom:10px;">
+          <option value="1">1 — Molto facile</option><option value="2">2 — Facile</option>
+          <option value="3" selected>3 — Medio</option><option value="4">4 — Difficile</option>
+          <option value="5">5 — Molto difficile</option>
+        </select>
+        <button class="btn" onclick="addEsercizio()">Aggiungi</button>
+      </div>
+      <div id="scheda-lista"></div>
+    </div>
+    <button class="btn" onclick="salvaAllenamento()">Salva allenamento palestra</button>
+  </div>
+
+  <!-- RUN section -->
+  <div id="run-section" style="display:none;">
+    <div class="score-banner run">
+      <div><div class="score-main" id="run-score-live">0</div><div class="score-label">XP questa uscita</div></div>
+      <div class="score-right"><div class="score-total" id="run-score-totale">0</div><div class="score-total-label">XP totali corsa</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tipo di uscita</div>
+      <div class="run-tipo-sel">
+        <button class="run-tipo-btn active-facile" id="tipo-facile" onclick="setTipo('facile')">🟢 Facile</button>
+        <button class="run-tipo-btn" id="tipo-lungo" onclick="setTipo('lungo')">🔵 Lungo</button>
+        <button class="run-tipo-btn" id="tipo-ripetute" onclick="setTipo('ripetute')">🔴 Ripetute</button>
+      </div>
+      <div id="tipo-desc" style="font-size:12px;color:#888;margin-bottom:4px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Dati uscita</div>
+      <div class="run-input-grid">
+        <div class="field"><label>Distanza (km)</label><input type="number" id="run-km" placeholder="10.5" step="0.1" min="0" style="margin-bottom:0;" inputmode="decimal"></div>
+        <div class="field"><label>Dislivello (m)</label><input type="number" id="run-dislivello" placeholder="150" step="1" min="0" style="margin-bottom:0;" inputmode="numeric"></div>
+      </div>
+      <div style="height:8px;"></div>
+      <div class="run-input-grid">
+        <div class="field"><label>Durata (min)</label><input type="number" id="run-durata" placeholder="55" step="1" min="0" style="margin-bottom:0;" inputmode="numeric"></div>
+        <div class="field"><label>Freq. cardiaca media</label><input type="number" id="run-bpm" placeholder="145 (opz.)" step="1" min="0" style="margin-bottom:0;" inputmode="numeric"></div>
+      </div>
+      <div style="height:8px;"></div>
+      <label>Note (opzionale)</label>
+      <textarea id="run-note" rows="2" placeholder="Come ti sei sentito, percorso, condizioni..." style="margin-bottom:0;font-size:14px;resize:none;"></textarea>
+    </div>
+
+    <div class="card" style="background:#f0f7f2;border-color:#c8e6c9;">
+      <div class="card-title" style="color:#1a5c2d;">XP stimati</div>
+      <div id="run-xp-preview" style="font-size:28px;font-weight:500;color:#1a5c2d;">—</div>
+      <div id="run-xp-breakdown" style="font-size:12px;color:#4a8a5a;margin-top:4px;"></div>
+    </div>
+
+    <button class="btn btn-run" onclick="salvaCorsa()">Salva uscita corsa</button>
+  </div>
+</div>
+
+<!-- PAGE: STORIA -->
+<div class="page" id="page-storia">
+  <h1>Storico</h1>
+  <div class="mode-switch">
+    <button class="mode-btn active" id="storia-mode-gym" onclick="setStoriaMode('gym')">🏋️ Palestra</button>
+    <button class="mode-btn" id="storia-mode-run" onclick="setStoriaMode('run')">🏃 Corsa</button>
+  </div>
+  <div id="storia-lista"></div>
+</div>
+
+<!-- PAGE: PROGRESSI -->
+<div class="page" id="page-progressi">
+  <h1>Progressi</h1>
+  <div class="mode-switch">
+    <button class="mode-btn active" id="prog-mode-gym" onclick="setProgMode('gym')">🏋️ Palestra</button>
+    <button class="mode-btn" id="prog-mode-run" onclick="setProgMode('run')">🏃 Corsa</button>
+  </div>
+  <div id="progressi-content"></div>
+</div>
+
+<!-- PAGE: GESTIONE -->
+<div class="page" id="page-gestione">
+  <h1>Gestione giorni</h1>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span class="card-title" style="margin-bottom:0;">I tuoi giorni palestra</span>
+      <button class="btn-sm" onclick="apriModal()">+ nuovo</button>
+    </div>
+    <div id="giorni-lista"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="goPage('oggi',this)">
+    <svg viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11M3 12h18"/></svg>Oggi
+  </button>
+  <button class="nav-btn" onclick="goPage('storia',this);renderStoria();">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Storico
+  </button>
+  <button class="nav-btn" onclick="goPage('progressi',this);renderProgressi();">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Progressi
+  </button>
+  <button class="nav-btn" onclick="goPage('gestione',this);renderGiorni();">
+    <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>Giorni
+  </button>
+</nav>
+<div class="toast" id="toast"></div>
+
+</div><!-- /app-content -->
+
+<script type="module">
+// ═══════════════════════════════════
+// FIREBASE
+// ═══════════════════════════════════
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAZb2LXBIGaU6glFoKt2xo1WdYB9mydAns",
+  authDomain: "miei-obiettivi-ce569.firebaseapp.com",
+  projectId: "miei-obiettivi-ce569",
+  storageBucket: "miei-obiettivi-ce569.firebasestorage.app",
+  messagingSenderId: "456419585687",
+  appId: "1:456419585687:web:955d4766bd09c43e6ec3d2"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const dbFs = getFirestore(fbApp);
+let uid = null;
+const APP_DOC = "allenamento";
+
+document.getElementById("google-signin-btn").addEventListener("click", () => {
+  document.getElementById("auth-err").textContent = "";
+  signInWithPopup(auth, new GoogleAuthProvider()).catch(err => {
+    document.getElementById("auth-err").textContent = "Accesso non riuscito. Riprova.";
+    console.error(err);
+  });
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    uid = user.uid;
+    await dbLoad();
+    document.getElementById("auth-overlay").classList.add("hidden");
+    document.getElementById("app-content").classList.add("ready");
+    initApp();
+  } else {
+    uid = null;
+    document.getElementById("auth-overlay").classList.remove("hidden");
+    document.getElementById("app-content").classList.remove("ready");
+  }
+});
+
+// ═══════════════════════════════════
+// COSTANTI
+// ═══════════════════════════════════
+const DIFF_GRUPPO={Petto:3,Schiena:4,Gambe:5,Spalle:3,Tricipiti:2,Bicipiti:2,Core:2,Altro:3};
+const TUTTI_GRUPPI=["Petto","Schiena","Gambe","Spalle","Tricipiti","Bicipiti","Core","Altro"];
+
+const TIPO_INFO={
+  facile:{label:"Facile",emoji:"🟢",desc:"Corsa a ritmo blando, recupero attivo. Moltiplicatore ×1.0",mult:1.0},
+  lungo: {label:"Lungo", emoji:"🔵",desc:"Uscita lunga per costruire resistenza. Moltiplicatore ×1.3",mult:1.3},
+  ripetute:{label:"Ripetute",emoji:"🔴",desc:"Lavoro intervallato ad alta intensità. Moltiplicatore ×1.6",mult:1.6},
+};
+
+// Formula XP corsa: km × 10 + dislivello×0.05 + durata×0.5, tutto × mult tipo
+function calcolaXPCorsa(km,dislivello,durata,tipo){
+  const base=(km||0)*10+(dislivello||0)*0.05+(durata||0)*0.5;
+  const mult=TIPO_INFO[tipo]?.mult||1;
+  return Math.round(base*mult);
+}
+
+const GYM_LIVELLI=[
+  {min:0,next:300,nome:"Novizio",emoji:"🌱",color:"#5a8a6a"},
+  {min:300,next:800,nome:"Apprendista",emoji:"🔰",color:"#6a7a8a"},
+  {min:800,next:1800,nome:"Atleta",emoji:"💪",color:"#4a7ab0"},
+  {min:1800,next:3500,nome:"Guerriero",emoji:"⚔️",color:"#7a5a9a"},
+  {min:3500,next:6000,nome:"Campione",emoji:"🏅",color:"#c08030"},
+  {min:6000,next:10000,nome:"Veterano",emoji:"🔥",color:"#c05030"},
+  {min:10000,next:16000,nome:"Maestro",emoji:"🎯",color:"#305090"},
+  {min:16000,next:25000,nome:"Gran Maestro",emoji:"⚡",color:"#8a3060"},
+  {min:25000,next:38000,nome:"Élite",emoji:"💎",color:"#208080"},
+  {min:38000,next:56000,nome:"Campione Élite",emoji:"🏆",color:"#b07020"},
+  {min:56000,next:80000,nome:"Leggenda",emoji:"🌟",color:"#7030a0"},
+  {min:80000,next:Infinity,nome:"Dio della Forza",emoji:"🌌",color:"#1a1a1a"},
+];
+const RUN_LIVELLI=[
+  {min:0,next:200,nome:"Camminatore",emoji:"🚶",color:"#5a8a6a"},
+  {min:200,next:600,nome:"Jogger",emoji:"👟",color:"#4a7ab0"},
+  {min:600,next:1400,nome:"Runner",emoji:"🏃",color:"#1a5c2d"},
+  {min:1400,next:2800,nome:"Fondista",emoji:"⚡",color:"#c08030"},
+  {min:2800,next:5000,nome:"Maratoneta",emoji:"🏅",color:"#c05030"},
+  {min:5000,next:8500,nome:"Ultrarunner",emoji:"🔥",color:"#305090"},
+  {min:8500,next:14000,nome:"Trail Master",emoji:"🏔️",color:"#7030a0"},
+  {min:14000,next:Infinity,nome:"Leggenda",emoji:"🌟",color:"#1a1a1a"},
+];
+function getLivello(pts,lista){return lista.slice().reverse().find(l=>pts>=l.min)||lista[0];}
+
+// ═══════════════════════════════════
+// DATABASE
+// ═══════════════════════════════════
+let DB={
+  esercizi:[
+    {id:1,nome:"Squat",serie:4,gruppo:"Gambe",diff:5},
+    {id:2,nome:"Panca piana",serie:4,gruppo:"Petto",diff:3},
+    {id:3,nome:"Stacco",serie:3,gruppo:"Schiena",diff:5},
+    {id:4,nome:"Trazioni",serie:3,gruppo:"Schiena",diff:4},
+    {id:5,nome:"Shoulder press",serie:3,gruppo:"Spalle",diff:3},
+    {id:6,nome:"Rematore",serie:3,gruppo:"Schiena",diff:4}
+  ],
+  giorni:[
+    {id:1,nome:"Push",gruppi:["Petto","Spalle","Tricipiti"]},
+    {id:2,nome:"Pull",gruppi:["Schiena","Bicipiti"]},
+    {id:3,nome:"Gambe",gruppi:["Gambe","Core"]}
+  ],
+  storia:[],       // allenamenti palestra
+  corse:[],        // uscite corsa
+  punteggiTotale:0,
+  runXPTotale:0,
+};
+async function dbLoad(){
+  try{
+    const snap = await getDoc(doc(dbFs,"users",uid,"apps",APP_DOC));
+    if(snap.exists()) DB = snap.data();
+  }catch(e){ console.error("Caricamento fallito", e); }
+}
+function dbSave(){
+  if(!uid) return;
+  setDoc(doc(dbFs,"users",uid,"apps",APP_DOC), DB).catch(e => console.error("Salvataggio fallito", e));
+}
+
+// ═══════════════════════════════════
+// STATE
+// ═══════════════════════════════════
+let sess={};
+let filtroAttivo=null;
+let editGiornoId=null;
+let modalGruppiSel=new Set();
+let modeAttivo='gym';
+let tipoCorsa='facile';
+let storiaMode='gym';
+let progMode='gym';
+
+// ═══════════════════════════════════
+// MODE SWITCH
+// ═══════════════════════════════════
+function setMode(m){
+  modeAttivo=m;
+  document.getElementById('mode-gym').className='mode-btn'+(m==='gym'?' active':'');
+  document.getElementById('mode-run').className='mode-btn run'+(m==='run'?' active run':'');
+  document.getElementById('gym-section').style.display=m==='gym'?'block':'none';
+  document.getElementById('run-section').style.display=m==='run'?'block':'none';
+  document.getElementById('oggi-title').textContent=m==='gym'?'Allenamento':'Corsa';
+  if(m==='run'){aggiornaTipoUI();aggiornaXPPreview();}
+}
+function setStoriaMode(m){
+  storiaMode=m;
+  document.getElementById('storia-mode-gym').className='mode-btn'+(m==='gym'?' active':'');
+  document.getElementById('storia-mode-run').className='mode-btn run'+(m==='run'?' active run':'');
+  renderStoria();
+}
+function setProgMode(m){
+  progMode=m;
+  document.getElementById('prog-mode-gym').className='mode-btn'+(m==='gym'?' active':'');
+  document.getElementById('prog-mode-run').className='mode-btn run'+(m==='run'?' active run':'');
+  renderProgressi();
+}
+
+// ═══════════════════════════════════
+// TIPO CORSA
+// ═══════════════════════════════════
+function setTipo(t){
+  tipoCorsa=t;
+  aggiornaTipoUI();
+  aggiornaXPPreview();
+}
+function aggiornaTipoUI(){
+  ['facile','lungo','ripetute'].forEach(t=>{
+    const btn=document.getElementById('tipo-'+t);
+    btn.className='run-tipo-btn'+(tipoCorsa===t?' active-'+t:'');
+  });
+  document.getElementById('tipo-desc').textContent=TIPO_INFO[tipoCorsa].desc;
+}
+function aggiornaXPPreview(){
+  const km=parseFloat(document.getElementById('run-km')?.value)||0;
+  const dis=parseFloat(document.getElementById('run-dislivello')?.value)||0;
+  const dur=parseFloat(document.getElementById('run-durata')?.value)||0;
+  if(km===0&&dur===0){document.getElementById('run-xp-preview').textContent='—';document.getElementById('run-xp-breakdown').textContent='';return;}
+  const xp=calcolaXPCorsa(km,dis,dur,tipoCorsa);
+  const mult=TIPO_INFO[tipoCorsa].mult;
+  document.getElementById('run-xp-preview').textContent=xp+' XP';
+  document.getElementById('run-xp-breakdown').textContent=`${km}km×10 + ${dis}m dislivello×0.05 + ${dur}min×0.5 → ×${mult} (${TIPO_INFO[tipoCorsa].label})`;
+}
+
+// aggiungi listener live agli input corsa
+setTimeout(()=>{
+  ['run-km','run-dislivello','run-durata'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.addEventListener('input',aggiornaXPPreview);
+  });
+},100);
+
+// ═══════════════════════════════════
+// PALESTRA
+// ═══════════════════════════════════
+function getPRVolume(esId){let max=0;DB.storia.forEach(al=>{const e=al.esercizi.find(e=>e.id===esId);if(e)e.serie.forEach(s=>{const v=(parseFloat(s.peso)||0)*(parseInt(s.reps)||0);if(v>max)max=v;});});return max;}
+function getPRPeso(esId){let max=0;DB.storia.forEach(al=>{const e=al.esercizi.find(e=>e.id===esId);if(e)e.serie.forEach(s=>{if((parseFloat(s.peso)||0)>max)max=parseFloat(s.peso)||0;});});return max;}
+function calcolaScoreSeduta(){
+  let totale=0,bonusCount=0;
+  eserciziFiltrati().forEach(es=>{
+    if(!sess[es.id])return;
+    const diff=es.diff||3;
+    const done=sess[es.id].filter(s=>s.done);
+    let pts=done.reduce((sum,s)=>sum+(parseFloat(s.peso)||0)*(parseInt(s.reps)||0)*diff*0.1,0);
+    const maxVol=Math.max(...done.map(s=>(parseFloat(s.peso)||0)*(parseInt(s.reps)||0)),0);
+    if(maxVol>0&&maxVol>getPRVolume(es.id)){pts*=1.2;bonusCount++;}
+    totale+=pts;
+  });
+  return{pts:Math.round(totale),bonusCount};
+}
+function ricalcolaTotale(){DB.punteggiTotale=DB.storia.reduce((s,a)=>s+(a.punti||0),0);}
+function ricalcolaRunTotale(){DB.runXPTotale=DB.corse.reduce((s,c)=>s+(c.xp||0),0);}
+function aggiornaBannerGym(){
+  const{pts}=calcolaScoreSeduta();
+  document.getElementById("score-live").textContent=pts.toLocaleString("it-IT");
+  document.getElementById("score-totale").textContent=(DB.punteggiTotale||0).toLocaleString("it-IT");
+}
+function aggiornaBannerRun(){
+  document.getElementById("run-score-totale").textContent=(DB.runXPTotale||0).toLocaleString("it-IT");
+}
+function getLastValori(esId){for(let i=DB.storia.length-1;i>=0;i--){const e=DB.storia[i].esercizi.find(e=>e.id===esId);if(e)return e.serie;}return[];}
+function initSess(){DB.esercizi.forEach(es=>{if(!sess[es.id]){const last=getLastValori(es.id);sess[es.id]=Array.from({length:es.serie},(_,i)=>({reps:last[i]?.reps||"",peso:last[i]?.peso||"",done:false}));}});}
+function eserciziFiltrati(){if(!filtroAttivo)return DB.esercizi;const g=DB.giorni.find(g=>g.id===filtroAttivo);if(!g)return DB.esercizi;return DB.esercizi.filter(es=>g.gruppi.includes(es.gruppo));}
+function diffLabel(d){return["","Molto facile","Facile","Medio","Difficile","Molto difficile"][d]||"";}
+
+function renderFiltroChips(){
+  const el=document.getElementById("filtro-chips");
+  let html=`<div class="filtro-chip ${filtroAttivo===null?"active":""}" onclick="setFiltro(null)">Tutti</div>`;
+  DB.giorni.forEach(g=>{html+=`<div class="filtro-chip ${filtroAttivo===g.id?"active":""}" onclick="setFiltro(${g.id})">${g.nome}</div>`;});
+  html+=`<div class="filtro-chip add-chip" onclick="goPage('gestione',document.querySelectorAll('.nav-btn')[3]);renderGiorni();">+ giorno</div>`;
+  el.innerHTML=html;
+}
+function setFiltro(id){filtroAttivo=id;renderFiltroChips();renderScheda();}
+function toggleAddEs(){const f=document.getElementById("add-es-form");f.style.display=f.style.display==="none"?"block":"none";}
+function aggiornaDiff(){const g=document.getElementById("new-es-gruppo").value;document.getElementById("new-es-diff").value=DIFF_GRUPPO[g]||3;}
+function addEsercizio(){
+  const nome=document.getElementById("new-es-nome").value.trim();if(!nome)return;
+  const id=Date.now();const serie=parseInt(document.getElementById("new-es-serie").value)||4;
+  const gruppo=document.getElementById("new-es-gruppo").value;const diff=parseInt(document.getElementById("new-es-diff").value)||3;
+  DB.esercizi.push({id,nome,serie,gruppo,diff});
+  sess[id]=Array.from({length:serie},()=>({reps:"",peso:"",done:false}));
+  dbSave();document.getElementById("new-es-nome").value="";document.getElementById("add-es-form").style.display="none";
+  renderScheda();showToast("Esercizio aggiunto");
+}
+function removeEsercizio(id){DB.esercizi=DB.esercizi.filter(e=>e.id!==id);delete sess[id];dbSave();renderScheda();}
+
+function renderScheda(){
+  initSess();const lista=eserciziFiltrati();const el=document.getElementById("scheda-lista");
+  if(!lista.length){el.innerHTML='<div class="empty">Nessun esercizio per questo filtro</div>';aggiornaBannerGym();return;}
+  el.innerHTML=lista.map(es=>{
+    const prPeso=getPRPeso(es.id);const prVol=getPRVolume(es.id);const diff=es.diff||3;
+    const doneSerie=sess[es.id].filter(s=>s.done);
+    const ptsEs=Math.round(doneSerie.reduce((sum,s)=>sum+(parseFloat(s.peso)||0)*(parseInt(s.reps)||0)*diff*0.1,0));
+    const maxVol=Math.max(...doneSerie.map(s=>(parseFloat(s.peso)||0)*(parseInt(s.reps)||0)),0);
+    const hasBonus=maxVol>0&&maxVol>prVol;
+    const serieHtml=sess[es.id].map((s,i)=>{
+      const isPR=(parseFloat(s.peso)||0)>prPeso&&s.done&&prPeso>0;
+      return`<div class="serie-row">
+        <span class="serie-num">${i+1}</span>
+        <div class="serie-inputs">
+          <input type="number" class="kg-input" placeholder="kg" value="${s.peso}" oninput="setSerie(${es.id},${i},'peso',this.value)" inputmode="decimal" step="0.5">
+          <span class="unit-lbl">kg</span><span class="x-sep">×</span>
+          <input type="number" class="rip-input" placeholder="rip" value="${s.reps}" oninput="setSerie(${es.id},${i},'reps',this.value)" inputmode="numeric">
+          <span class="unit-lbl">rip</span>
+        </div>
+        <div class="check-circle ${s.done?"done":""}" onclick="toggleSerie(${es.id},${i})"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></div>
+        ${isPR?'<span class="pr-tag" style="font-size:10px;padding:2px 6px;">PR</span>':""}
+      </div>`;
+    }).join("");
+    return`<div class="es-block">
+      <div class="es-header">
+        <div><div class="es-nome">${es.nome}</div><div class="es-sub"><span>${es.gruppo}</span><span class="diff-badge d${diff}">${diffLabel(diff)}</span></div></div>
+        <button class="btn-del" onclick="removeEsercizio(${es.id})">✕</button>
+      </div>
+      ${serieHtml}
+      ${ptsEs>0?`<div class="es-pts">${ptsEs} pt${hasBonus?' <span class="bonus-tag">+20% PR 🏆</span>':""}</div>`:""}
+    </div>`;
+  }).join("");
+  aggiornaBannerGym();
+}
+function setSerie(esId,idx,campo,val){if(sess[esId])sess[esId][idx][campo]=val;aggiornaBannerGym();}
+function toggleSerie(esId,idx){if(sess[esId])sess[esId][idx].done=!sess[esId][idx].done;renderScheda();}
+function salvaAllenamento(){
+  const{pts,bonusCount}=calcolaScoreSeduta();
+  const giorno=filtroAttivo?DB.giorni.find(g=>g.id===filtroAttivo):null;
+  const esData=eserciziFiltrati().map(es=>({id:es.id,nome:es.nome,gruppo:es.gruppo,diff:es.diff,serie:sess[es.id].map(s=>({reps:s.reps,peso:s.peso,done:s.done}))})).filter(e=>e.serie.some(s=>s.done||s.peso||s.reps));
+  if(!esData.length){showToast("Nessuna serie completata");return;}
+  DB.storia.push({id:Date.now(),ts:Date.now(),esercizi:esData,punti:pts,bonusCount,giorno:giorno?.nome||null});
+  DB.punteggiTotale=(DB.punteggiTotale||0)+pts;
+  if(DB.storia.length>200)DB.storia.shift();
+  dbSave();eserciziFiltrati().forEach(es=>{delete sess[es.id];});renderScheda();
+  showToast(`+${pts.toLocaleString("it-IT")} punti!${bonusCount?" 🏆 "+bonusCount+" PR!":""}`);
+}
+
+// ═══════════════════════════════════
+// CORSA
+// ═══════════════════════════════════
+function salvaCorsa(){
+  const km=parseFloat(document.getElementById('run-km').value)||0;
+  const dis=parseFloat(document.getElementById('run-dislivello').value)||0;
+  const dur=parseFloat(document.getElementById('run-durata').value)||0;
+  const bpm=parseFloat(document.getElementById('run-bpm').value)||0;
+  const note=document.getElementById('run-note').value.trim();
+  if(km===0&&dur===0){showToast("Inserisci almeno km o durata");return;}
+  const xp=calcolaXPCorsa(km,dis,dur,tipoCorsa);
+  if(!DB.corse)DB.corse=[];
+  DB.corse.push({id:Date.now(),ts:Date.now(),tipo:tipoCorsa,km,dislivello:dis,durata:dur,bpm:bpm||null,note,xp});
+  DB.runXPTotale=(DB.runXPTotale||0)+xp;
+  if(DB.corse.length>200)DB.corse.shift();
+  dbSave();
+  // reset form
+  document.getElementById('run-km').value='';
+  document.getElementById('run-dislivello').value='';
+  document.getElementById('run-durata').value='';
+  document.getElementById('run-bpm').value='';
+  document.getElementById('run-note').value='';
+  document.getElementById('run-xp-preview').textContent='—';
+  document.getElementById('run-xp-breakdown').textContent='';
+  aggiornaBannerRun();
+  showToast(`+${xp} XP corsa! 🏃`);
+}
+
+// ═══════════════════════════════════
+// STORIA
+// ═══════════════════════════════════
+function deleteAllenamento(alId){
+  if(!confirm("Eliminare questo allenamento?"))return;
+  const idx=DB.storia.findIndex(a=>a.id===alId);if(idx===-1)return;
+  DB.storia.splice(idx,1);ricalcolaTotale();dbSave();renderStoria();aggiornaBannerGym();showToast("Eliminato");
+}
+function deleteCorsa(id){
+  if(!confirm("Eliminare questa uscita?"))return;
+  const idx=DB.corse.findIndex(c=>c.id===id);if(idx===-1)return;
+  DB.corse.splice(idx,1);ricalcolaRunTotale();dbSave();renderStoria();aggiornaBannerRun();showToast("Eliminata");
+}
+function fmtPasso(km,min){if(!km||!min)return'';const p=min/km;const m=Math.floor(p);const s=Math.round((p-m)*60);return`${m}:${String(s).padStart(2,'0')} min/km`;}
+
+function renderStoria(){
+  const el=document.getElementById("storia-lista");
+  if(storiaMode==='gym'){
+    if(!DB.storia.length){el.innerHTML='<div class="card"><div class="empty">Nessun allenamento</div></div>';return;}
+    el.innerHTML=[...DB.storia].reverse().map(al=>`
+      <div class="al-card">
+        <div class="al-top">
+          <div>${al.giorno?`<div class="al-giorno">${al.giorno}</div>`:""}
+            <div class="al-date">${new Date(al.ts).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})}</div>
+          </div>
+          <button class="btn-del" onclick="deleteAllenamento(${al.id})">Elimina</button>
+        </div>
+        <div class="al-score">${(al.punti||0).toLocaleString("it-IT")} <span style="font-size:14px;color:#888;">pt</span>${al.bonusCount?` <span class="pr-tag">🏆 ${al.bonusCount} PR</span>`:""}</div>
+        ${al.esercizi.map(es=>{const done=es.serie.filter(s=>s.done);const pesi=[...new Set(done.map(s=>s.peso).filter(Boolean))];const rips=[...new Set(done.map(s=>s.reps).filter(Boolean))];return`<div class="al-es"><strong>${es.nome}</strong> — ${done.length} serie${pesi.length?" · "+pesi.join(", ")+"kg":""}${rips.length?" · "+rips.join(", ")+" rip":""}</div>`;}).join("")}
+      </div>`).join("");
+  } else {
+    const corse=DB.corse||[];
+    if(!corse.length){el.innerHTML='<div class="card"><div class="empty">Nessuna uscita ancora</div></div>';return;}
+    el.innerHTML=[...corse].reverse().map(c=>{
+      const info=TIPO_INFO[c.tipo]||TIPO_INFO.facile;
+      const passo=fmtPasso(c.km,c.durata);
+      return`<div class="al-card">
+        <div class="al-top">
+          <div>
+            <div class="al-giorno"><span class="tipo-tag tipo-${c.tipo}">${info.emoji} ${info.label}</span></div>
+            <div class="al-date">${new Date(c.ts).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})}</div>
+          </div>
+          <button class="btn-del" onclick="deleteCorsa(${c.id})">Elimina</button>
+        </div>
+        <div class="al-score" style="color:#1a5c2d;">${(c.xp||0)} <span style="font-size:14px;color:#888;">XP</span></div>
+        <div class="al-run-stats">
+          ${c.km?`<div class="run-stat"><span>${c.km} km</span></div>`:''}
+          ${c.dislivello?`<div class="run-stat">↑<span>${c.dislivello} m</span></div>`:''}
+          ${c.durata?`<div class="run-stat">⏱ <span>${c.durata} min</span></div>`:''}
+          ${passo?`<div class="run-stat">📐 <span>${passo}</span></div>`:''}
+          ${c.bpm?`<div class="run-stat">❤️ <span>${c.bpm} bpm</span></div>`:''}
+        </div>
+        ${c.note?`<div style="font-size:12px;color:#888;margin-top:6px;">${c.note}</div>`:''}
+      </div>`;
+    }).join("");
+  }
+}
+
+// ═══════════════════════════════════
+// PROGRESSI
+// ═══════════════════════════════════
+function getKmSettimana(offsetSettimane){
+  const ora=Date.now();const corse=DB.corse||[];
+  const inizio=ora-(offsetSettimane+1)*7*86400000;
+  const fine=ora-offsetSettimane*7*86400000;
+  return corse.filter(c=>c.ts>=inizio&&c.ts<fine).reduce((s,c)=>s+(c.km||0),0);
+}
+function renderProgressi(){
+  const el=document.getElementById("progressi-content");
+  if(progMode==='gym'){
+    const pts=DB.punteggiTotale||0;const lv=getLivello(pts,GYM_LIVELLI);const lvIdx=GYM_LIVELLI.indexOf(lv);
+    const pct=lv.next<Infinity?Math.min(100,Math.round((pts-lv.min)/(lv.next-lv.min)*100)):100;
+    const nextLv=GYM_LIVELLI[lvIdx+1];
+    const ult7=DB.storia.filter(a=>Date.now()-a.ts<7*86400000);
+    const bestSeduta=DB.storia.length?Math.max(...DB.storia.map(a=>a.punti||0)):0;
+    const prList=DB.esercizi.map(es=>{const pr=getPRPeso(es.id);return pr>0?{nome:es.nome,gruppo:es.gruppo,pr}:null;}).filter(Boolean);
+    const lvPreview=GYM_LIVELLI.slice(Math.max(0,lvIdx-1),Math.min(GYM_LIVELLI.length,lvIdx+4)).map(l=>{const iC=l===lv,iP=GYM_LIVELLI.indexOf(l)<lvIdx;return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0eb;opacity:${iP?.5:1}"><span style="font-size:18px;width:26px;text-align:center;">${l.emoji}</span><div style="flex:1;"><div style="font-size:13px;font-weight:${iC?"600":"400"};color:${iC?"#1a1a1a":"#666"};">${l.nome}${iC?' <span style="font-size:10px;background:#1a1a1a;color:#fff;padding:1px 6px;border-radius:10px;vertical-align:middle;">ora</span>':""}</div><div style="font-size:11px;color:#bbb;">${l.min.toLocaleString("it-IT")} pt</div></div></div>`;}).join("");
+    el.innerHTML=`
+      <div class="lv-card" style="background:${lv.color};">
+        <div class="lv-emoji">${lv.emoji}</div><div class="lv-nome">${lv.nome}</div>
+        <div class="lv-pts">${pts.toLocaleString("it-IT")}</div><div class="lv-sub">punti totali palestra</div>
+        ${nextLv?`<div class="lv-next">${pct}% verso ${nextLv.nome} ${nextLv.emoji} · mancano ${(lv.next-pts).toLocaleString("it-IT")} pt</div><div class="lv-bar-bg" style="background:rgba(0,0,0,.25);"><div class="lv-bar-fill" style="width:${pct}%;"></div></div>`:`<div class="lv-next">Livello massimo 🎉</div>`}
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val">${ult7.reduce((s,a)=>s+(a.punti||0),0).toLocaleString("it-IT")}</div><div class="stat-lbl">Punti 7 giorni</div></div>
+        <div class="stat-box"><div class="stat-val">${bestSeduta.toLocaleString("it-IT")}</div><div class="stat-lbl">Miglior seduta</div></div>
+        <div class="stat-box"><div class="stat-val">${DB.storia.length}</div><div class="stat-lbl">Allenamenti totali</div></div>
+        <div class="stat-box"><div class="stat-val">${ult7.length}</div><div class="stat-lbl">Questa settimana</div></div>
+      </div>
+      <div class="card"><div class="card-title">Percorso livelli</div>${lvPreview}</div>
+      ${prList.length?`<div class="card"><div class="card-title">Record personali — peso massimo</div>${prList.map(p=>`<div class="pr-row"><span>${p.nome} <span style="font-size:11px;color:#bbb;">${p.gruppo}</span></span><span style="font-weight:500;">${p.pr} kg</span></div>`).join("")}</div>`:""}
+      <div class="card"><div class="card-title">Formula punteggio</div><div style="font-size:13px;color:#666;line-height:1.8;"><div>📐 kg × rips × difficoltà × 0.1</div><div>🏆 +20% se batti il record di volume</div><div style="margin-top:6px;font-size:12px;color:#bbb;">Gambe=5 · Schiena=4 · Petto/Spalle=3 · Braccia/Core=2</div></div></div>`;
+  } else {
+    // CORSA progressi
+    const xpTot=DB.runXPTotale||0;const lv=getLivello(xpTot,RUN_LIVELLI);const lvIdx=RUN_LIVELLI.indexOf(lv);
+    const pct=lv.next<Infinity?Math.min(100,Math.round((xpTot-lv.min)/(lv.next-lv.min)*100)):100;
+    const nextLv=RUN_LIVELLI[lvIdx+1];
+    const corse=DB.corse||[];
+    const kmTot=corse.reduce((s,c)=>s+(c.km||0),0);
+    const kmW0=getKmSettimana(0);// questa settimana
+    const kmW1=getKmSettimana(1);
+    const kmW2=getKmSettimana(2);
+    const kmW3=getKmSettimana(3);
+    const kmW4=getKmSettimana(4);
+    const maxKm=Math.max(kmW0,kmW1,kmW2,kmW3,kmW4,1);
+    const uscite7=corse.filter(c=>Date.now()-c.ts<7*86400000);
+    const tipiCount={facile:corse.filter(c=>c.tipo==='facile').length,lungo:corse.filter(c=>c.tipo==='lungo').length,ripetute:corse.filter(c=>c.tipo==='ripetute').length};
+    const lvPreview=RUN_LIVELLI.slice(Math.max(0,lvIdx-1),Math.min(RUN_LIVELLI.length,lvIdx+4)).map(l=>{const iC=l===lv,iP=RUN_LIVELLI.indexOf(l)<lvIdx;return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0eb;opacity:${iP?.5:1}"><span style="font-size:18px;width:26px;text-align:center;">${l.emoji}</span><div style="flex:1;"><div style="font-size:13px;font-weight:${iC?"600":"400"};color:${iC?"#1a5c2d":"#666"};">${l.nome}${iC?' <span style="font-size:10px;background:#1a5c2d;color:#fff;padding:1px 6px;border-radius:10px;vertical-align:middle;">ora</span>':""}</div><div style="font-size:11px;color:#bbb;">${l.min.toLocaleString("it-IT")} XP</div></div></div>`;}).join("");
+
+    // trend: freccia su/giù km rispetto settimana precedente
+    const trend=kmW1>0?((kmW0-kmW1)/kmW1*100).toFixed(0):null;
+    const trendHtml=trend!==null?`<span style="font-size:12px;color:${kmW0>=kmW1?'#1a5c2d':'#c55'};margin-left:6px;">${kmW0>=kmW1?'▲':'▼'} ${Math.abs(trend)}% vs settimana scorsa</span>`:'';
+
+    el.innerHTML=`
+      <div class="lv-card" style="background:${lv.color};">
+        <div class="lv-emoji">${lv.emoji}</div><div class="lv-nome">${lv.nome}</div>
+        <div class="lv-pts">${xpTot.toLocaleString("it-IT")}</div><div class="lv-sub">XP totali corsa</div>
+        ${nextLv?`<div class="lv-next">${pct}% verso ${nextLv.nome} ${nextLv.emoji} · mancano ${(lv.next-xpTot).toLocaleString("it-IT")} XP</div><div class="lv-bar-bg" style="background:rgba(0,0,0,.25);"><div class="lv-bar-fill" style="width:${pct}%;"></div></div>`:`<div class="lv-next">Livello massimo 🏆</div>`}
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box run-box"><div class="stat-val">${Math.round(kmTot*10)/10}</div><div class="stat-lbl">km totali</div></div>
+        <div class="stat-box run-box"><div class="stat-val">${Math.round(kmW0*10)/10}</div><div class="stat-lbl">km questa settimana${trendHtml?'<br>'+trendHtml:''}</div></div>
+        <div class="stat-box run-box"><div class="stat-val">${corse.length}</div><div class="stat-lbl">Uscite totali</div></div>
+        <div class="stat-box run-box"><div class="stat-val">${uscite7.length}</div><div class="stat-lbl">Uscite 7 giorni</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Volume settimanale km</div>
+        <div class="week-bar-wrap">
+          ${[['4 sett. fa',kmW4],['3 sett. fa',kmW3],['2 sett. fa',kmW2],['Scorsa',kmW1],['Questa',kmW0]].map(([lbl,km])=>`
+            <div class="week-bar-row">
+              <span class="week-lbl">${lbl}</span>
+              <div class="week-bar-bg"><div class="week-bar-fill" style="width:${Math.round(km/maxKm*100)}%"></div></div>
+              <span class="week-km">${Math.round(km*10)/10} km</span>
+            </div>`).join("")}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Uscite per tipo</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div style="flex:1;background:#f0f7f2;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:22px;font-weight:500;color:#2e7d32;">${tipiCount.facile}</div><div style="font-size:11px;color:#888;">🟢 Facili</div></div>
+          <div style="flex:1;background:#f0f4ff;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:22px;font-weight:500;color:#1565c0;">${tipiCount.lungo}</div><div style="font-size:11px;color:#888;">🔵 Lunghi</div></div>
+          <div style="flex:1;background:#fff0f4;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:22px;font-weight:500;color:#c62828;">${tipiCount.ripetute}</div><div style="font-size:11px;color:#888;">🔴 Ripetute</div></div>
+        </div>
+      </div>
+      <div class="card"><div class="card-title">Percorso livelli</div>${lvPreview}</div>
+      <div class="card"><div class="card-title">Formula XP corsa</div><div style="font-size:13px;color:#666;line-height:1.8;"><div>📐 km×10 + dislivello(m)×0.05 + durata(min)×0.5</div><div>🟢 Facile ×1.0 · 🔵 Lungo ×1.3 · 🔴 Ripetute ×1.6</div><div style="margin-top:6px;font-size:12px;color:#bbb;">I battiti (quando disponibili) sono registrati ma non influenzano gli XP</div></div></div>`;
+  }
+}
+
+// ═══════════════════════════════════
+// GIORNI
+// ═══════════════════════════════════
+function renderGiorni(){
+  const el=document.getElementById("giorni-lista");
+  if(!DB.giorni.length){el.innerHTML='<div class="empty">Nessun giorno. Creane uno!</div>';return;}
+  el.innerHTML=DB.giorni.map(g=>`<div class="giorno-row"><div><div class="giorno-nome">${g.nome}</div><div style="margin-top:4px;">${g.gruppi.map(gr=>`<span class="tag-chip">${gr}</span>`).join("")}</div></div><div style="display:flex;gap:6px;"><button class="btn-sm" onclick="apriModal(${g.id})">Modifica</button><button class="btn-del" onclick="deleteGiorno(${g.id})">✕</button></div></div>`).join("");
+}
+function deleteGiorno(id){DB.giorni=DB.giorni.filter(g=>g.id!==id);if(filtroAttivo===id)filtroAttivo=null;dbSave();renderGiorni();renderFiltroChips();}
+function apriModal(giornoId){
+  editGiornoId=giornoId||null;const g=giornoId?DB.giorni.find(g=>g.id===giornoId):null;
+  document.getElementById("modal-title").textContent=g?"Modifica giorno":"Nuovo giorno";
+  document.getElementById("modal-nome").value=g?g.nome:"";
+  modalGruppiSel=new Set(g?g.gruppi:[]);renderModalGruppi();
+  document.getElementById("modal-bg").classList.remove("hidden");
+}
+function chiudiModal(){document.getElementById("modal-bg").classList.add("hidden");}
+function chiudiModalClick(e){if(e.target===document.getElementById("modal-bg"))chiudiModal();}
+function renderModalGruppi(){document.getElementById("modal-gruppi").innerHTML=TUTTI_GRUPPI.map(g=>`<div class="gruppo-check-row" onclick="toggleModalGruppo('${g}')"><div class="gruppo-check ${modalGruppiSel.has(g)?"on":""}"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></div><span style="font-size:14px;">${g}</span></div>`).join("");}
+function toggleModalGruppo(g){if(modalGruppiSel.has(g))modalGruppiSel.delete(g);else modalGruppiSel.add(g);renderModalGruppi();}
+function salvaGiorno(){
+  const nome=document.getElementById("modal-nome").value.trim();if(!nome){showToast("Inserisci un nome");return;}
+  if(modalGruppiSel.size===0){showToast("Seleziona almeno un gruppo");return;}
+  if(editGiornoId){const g=DB.giorni.find(g=>g.id===editGiornoId);g.nome=nome;g.gruppi=[...modalGruppiSel];}
+  else{DB.giorni.push({id:Date.now(),nome,gruppi:[...modalGruppiSel]});}
+  dbSave();chiudiModal();renderGiorni();renderFiltroChips();showToast("Salvato!");
+}
+
+// ═══════════════════════════════════
+// NAV + TOAST
+// ═══════════════════════════════════
+function goPage(id,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  if(btn)btn.classList.add("active");
+}
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000);}
+
+// ── INIT ──
+function initApp(){
+  aggiornaDiff();
+  renderFiltroChips();
+  renderScheda();
+  aggiornaBannerRun();
+  aggiornaTipoUI();
+}
+
+// ── ESPOSIZIONE GLOBALE (necessaria per onclick negli attributi HTML) ──
+Object.assign(window, {
+  addEsercizio, apriModal, chiudiModal, chiudiModalClick, deleteAllenamento,
+  deleteCorsa, deleteGiorno, goPage, removeEsercizio, salvaAllenamento,
+  salvaCorsa, salvaGiorno, setFiltro, setMode, setProgMode, setStoriaMode,
+  setTipo, toggleAddEs, toggleModalGruppo, toggleSerie, aggiornaDiff, setSerie,
+  renderStoria, renderProgressi, renderGiorni
+});
+</script>
+</body>
+</html>

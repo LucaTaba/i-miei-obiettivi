@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Jmix Mastery">
+<title>Jmix Mastery</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh;padding-bottom:5.5rem;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#161b22;border-top:1px solid #30363d;display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);}
+.nav-btn{flex:1;padding:11px 2px 9px;background:none;border:none;font-family:inherit;font-size:9.5px;color:#7d8590;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;-webkit-tap-highlight-color:transparent;}
+.nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.nav-btn.active{color:#58a6ff;}
+.page{display:none;max-width:520px;margin:0 auto;padding:1.4rem 1.2rem 2rem;}
+.page.active{display:block;}
+h1{font-size:20px;font-weight:600;margin-bottom:1.1rem;color:#e6edf3;}
+.card{background:#161b22;border-radius:14px;padding:15px;margin-bottom:11px;border:1px solid #30363d;}
+.card-title{font-size:10.5px;font-weight:600;color:#7d8590;text-transform:uppercase;letter-spacing:.055em;margin-bottom:11px;}
+input,textarea,select{width:100%;font-size:15px;padding:10px 12px;border:1px solid #30363d;border-radius:10px;background:#0d1117;color:#e6edf3;font-family:inherit;-webkit-appearance:none;margin-bottom:8px;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#58a6ff;}
+input::placeholder,textarea::placeholder{color:#7d8590;}
+label{display:block;font-size:10.5px;font-weight:600;color:#7d8590;text-transform:uppercase;letter-spacing:.055em;margin-bottom:5px;}
+.btn{padding:13px;background:#238636;color:#fff;border:none;border-radius:11px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;width:100%;-webkit-tap-highlight-color:transparent;}
+.btn:active{opacity:.75;}
+.btn-blue{background:#1f6feb;}
+.btn-purple{background:#8957e5;}
+.btn-sm{padding:6px 12px;background:none;border:1px solid #30363d;border-radius:8px;font-size:12.5px;color:#7d8590;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn-sm:active{background:#21262d;}
+.btn-del{padding:4px 9px;background:none;border:1px solid #f8514966;border-radius:7px;font-size:11.5px;color:#f85149;cursor:pointer;font-family:inherit;}
+
+.banner{background:linear-gradient(135deg,#238636 0%,#1f6feb 100%);color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+.banner-main{font-size:30px;font-weight:600;letter-spacing:-1px;line-height:1;}
+.banner-label{font-size:11px;opacity:.75;margin-top:2px;}
+.banner-right{text-align:right;}
+
+.lv-card{border-radius:14px;padding:18px 20px;margin-bottom:12px;color:#fff;}
+.lv-emoji{font-size:28px;margin-bottom:5px;}
+.lv-nome{font-size:14px;font-weight:600;opacity:.85;margin-bottom:3px;}
+.lv-pts{font-size:36px;font-weight:600;letter-spacing:-1.5px;line-height:1;}
+.lv-sub{font-size:12px;opacity:.6;margin:5px 0 13px;}
+.lv-bar-bg{height:6px;border-radius:3px;overflow:hidden;}
+.lv-bar-fill{height:100%;border-radius:3px;background:rgba(255,255,255,.8);}
+.lv-next{font-size:11px;opacity:.6;margin-bottom:4px;}
+
+.prog-bar{height:5px;background:#21262d;border-radius:3px;overflow:hidden;margin:5px 0;}
+.prog-fill{height:100%;background:#238636;border-radius:3px;transition:width .35s;}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;color:#7d8590;margin-bottom:3px;}
+
+.sez-card{background:#161b22;border-radius:14px;margin-bottom:9px;border:1px solid #30363d;overflow:hidden;}
+.sez-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 15px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.sez-nome{font-size:15px;font-weight:600;color:#e6edf3;}
+.sez-sub{font-size:11px;color:#7d8590;margin-top:2px;}
+.sez-arrow{font-size:14px;color:#7d8590;transition:transform .2s;}
+.sez-arrow.open{transform:rotate(90deg);}
+.sez-body{overflow:hidden;transition:max-height .3s ease;}
+
+.arg-row{display:flex;align-items:center;gap:10px;padding:11px 15px;border-top:1px solid #21262d;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.arg-chk{width:26px;height:26px;border-radius:8px;border:1.5px solid #30363d;background:#0d1117;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.arg-chk.on{background:#238636;border-color:#238636;}
+.arg-chk.on svg{display:block;}
+.arg-chk svg{display:none;width:12px;height:12px;stroke:#fff;stroke-width:2.5;fill:none;}
+.arg-nome{flex:1;font-size:13.5px;line-height:1.4;color:#e6edf3;}
+.arg-nome.done{text-decoration:line-through;color:#7d8590;}
+.arg-xp{font-size:11px;color:#7d8590;}
+
+.fc-card{background:#161b22;border-radius:16px;padding:28px 20px;margin-bottom:14px;border:1px solid #30363d;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s;}
+.fc-card:active{transform:scale(.98);}
+.fc-domanda{font-size:16px;font-weight:600;line-height:1.5;margin-bottom:8px;color:#e6edf3;}
+.fc-risposta{font-size:14px;color:#7d8590;line-height:1.6;display:none;}
+.fc-risposta.show{display:block;}
+.fc-code{font-family:"SF Mono",Monaco,Consolas,monospace;font-size:12px;background:#0d1117;padding:10px;border-radius:8px;text-align:left;color:#7ee787;margin-top:10px;white-space:pre-wrap;overflow-x:auto;}
+.fc-hint{font-size:11px;color:#7d8590;margin-top:12px;}
+.fc-nav{display:flex;gap:8px;margin-bottom:8px;}
+.fc-btn-ok{flex:1;padding:12px;background:#238636;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.fc-btn-rip{flex:1;padding:12px;background:#21262d;color:#7d8590;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.fc-progress{font-size:12px;color:#7d8590;text-align:center;margin-bottom:8px;}
+.fc-custom-badge{display:inline-block;background:#8957e5;color:#fff;font-size:9px;padding:2px 6px;border-radius:8px;margin-left:6px;vertical-align:middle;}
+
+.myfc-item{background:#0d1117;border-radius:10px;padding:12px;margin-bottom:9px;border:1px solid #30363d;}
+.myfc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.myfc-q{font-size:13px;font-weight:600;color:#58a6ff;flex:1;}
+.myfc-a{font-size:12px;color:#7d8590;margin-top:6px;line-height:1.5;}
+
+.tabs{display:flex;gap:6px;margin-bottom:14px;}
+.tab{flex:1;padding:10px 8px;background:#21262d;border:none;border-radius:10px;font-size:13px;font-weight:500;color:#7d8590;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;}
+.tab.active{background:#238636;color:#fff;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px;}
+.stat-box{background:#21262d;border-radius:10px;padding:11px;}
+.stat-val{font-size:21px;font-weight:600;color:#58a6ff;}
+.stat-lbl{font-size:10.5px;color:#7d8590;margin-top:2px;}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:flex;align-items:flex-end;}
+.modal-bg.hidden{display:none;}
+.modal{background:#161b22;border-radius:20px 20px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom));width:100%;max-height:92vh;overflow-y:auto;border-top:1px solid #30363d;}
+.modal h2{font-size:16px;font-weight:600;margin-bottom:14px;color:#e6edf3;}
+.modal-close{float:right;background:none;border:none;font-size:24px;color:#7d8590;cursor:pointer;margin-top:-4px;line-height:1;}
+
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(4px);background:#238636;color:#fff;padding:9px 20px;border-radius:20px;font-size:13.5px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:500;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.empty{text-align:center;font-size:13px;color:#7d8590;padding:1.8rem 0;}
+</style>
+</head>
+<body>
+
+<div class="modal-bg hidden" id="modal-fc">
+  <div class="modal">
+    <button class="modal-close" onclick="chiudiModalFC()">×</button>
+    <h2>🃏 Nuova Flashcard</h2>
+    <label>Domanda</label>
+    <textarea id="fc-new-q" rows="2" placeholder="es. Cosa fa @Transactional?"></textarea>
+    <label>Risposta</label>
+    <textarea id="fc-new-a" rows="4" placeholder="La spiegazione..."></textarea>
+    <label>Codice (opzionale)</label>
+    <textarea id="fc-new-code" rows="3" placeholder="// esempio codice..." style="font-family:monospace;font-size:13px;"></textarea>
+    <button class="btn" onclick="salvaFlashcard()">Salva flashcard</button>
+  </div>
+</div>
+
+<div class="page active" id="page-home">
+  <h1>Jmix Mastery 🚀</h1>
+  <div class="banner">
+    <div>
+      <div class="banner-main" id="home-xp">0</div>
+      <div class="banner-label">XP totali</div>
+    </div>
+    <div class="banner-right">
+      <div id="home-lv-emoji" style="font-size:22px;"></div>
+      <div style="font-size:13px;font-weight:600;" id="home-lv-nome"></div>
+      <div style="font-size:11px;opacity:.75;margin-top:2px;">Keep coding!</div>
+    </div>
+  </div>
+  <div class="card" style="background:#0d4429;border-color:#238636;">
+    <div class="prog-label">
+      <span style="font-weight:600;color:#7ee787;">Avanzamento studio</span>
+      <span id="home-pct" style="font-weight:700;color:#7ee787;">0%</span>
+    </div>
+    <div class="prog-bar" style="height:8px;background:#21262d;">
+      <div class="prog-fill" id="home-prog-fill" style="width:0%;"></div>
+    </div>
+    <div id="home-ms-count" style="font-size:11px;color:#56d364;margin-top:4px;"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Accesso rapido</div>
+    <button class="btn" style="margin-bottom:8px;" onclick="goPage('studio',document.getElementById('nav-studio'));renderStudio();">📚 Vai allo studio</button>
+    <button class="btn btn-blue" style="margin-bottom:8px;" onclick="goPage('flashcard',document.getElementById('nav-fc'));renderFCPage();">🃏 Flashcard</button>
+    <button class="btn btn-purple" onclick="apriModalFC()">+ Crea flashcard</button>
+  </div>
+  <div class="card">
+    <div class="card-title">💡 Tip del giorno</div>
+    <div id="home-tip" style="font-size:13px;color:#7d8590;line-height:1.6;"></div>
+  </div>
+</div>
+
+<div class="page" id="page-studio">
+  <h1>Studio 📚</h1>
+  <div id="studio-content"></div>
+</div>
+
+<div class="page" id="page-flashcard">
+  <h1>Flashcard 🃏</h1>
+  <div class="tabs">
+    <button class="tab active" id="tab-studia" onclick="switchFCTab('studia')">Studia</button>
+    <button class="tab" id="tab-mie" onclick="switchFCTab('mie')">Le mie carte</button>
+  </div>
+  <div class="tab-content active" id="tc-studia">
+    <div id="fc-content"></div>
+  </div>
+  <div class="tab-content" id="tc-mie">
+    <button class="btn btn-purple" style="margin-bottom:14px;" onclick="apriModalFC()">+ Nuova flashcard</button>
+    <div id="myfc-lista"></div>
+  </div>
+</div>
+
+<div class="page" id="page-prog">
+  <h1>Progressi 📊</h1>
+  <div id="prog-content"></div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" id="nav-home" onclick="goPage('home',this);renderHome();">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+  </button>
+  <button class="nav-btn" id="nav-studio" onclick="goPage('studio',this);renderStudio();">
+    <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Studio
+  </button>
+  <button class="nav-btn" id="nav-fc" onclick="goPage('flashcard',this);renderFCPage();">
+    <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 10h8M8 14h4"/></svg>Flashcard
+  </button>
+  <button class="nav-btn" id="nav-prog" onclick="goPage('prog',this);renderProgressi();">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Progressi
+  </button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const SEZIONI = [
+  {id:'s1', nome:"☕ Java Fondamentali", colore:"#f89820",
+    argomenti:[
+      {id:'s1a1', nome:"OOP: classi, oggetti, ereditarietà, polimorfismo", xp:25},
+      {id:'s1a2', nome:"Interfacce e classi astratte — quando usarle", xp:20},
+      {id:'s1a3', nome:"Generics: <T>, wildcards, type erasure", xp:30},
+      {id:'s1a4', nome:"Collections: List, Set, Map — quale scegliere", xp:25},
+      {id:'s1a5', nome:"Stream API: filter, map, collect, reduce", xp:30},
+      {id:'s1a6', nome:"Optional: evitare i null pointer", xp:20},
+      {id:'s1a7', nome:"Lambda expressions e functional interfaces", xp:25},
+      {id:'s1a8', nome:"Exception handling: checked vs unchecked", xp:20},
+      {id:'s1a9', nome:"Records e Pattern Matching (Java 17+)", xp:25},
+      {id:'s1a10', nome:"Annotations: come funzionano e come crearle", xp:30},
+    ]},
+  {id:'s2', nome:"🌱 Spring Boot Essentials", colore:"#6db33f",
+    argomenti:[
+      {id:'s2a1', nome:"Dependency Injection e IoC Container", xp:30},
+      {id:'s2a2', nome:"@Component, @Service, @Repository — differenze", xp:20},
+      {id:'s2a3', nome:"@Autowired vs constructor injection", xp:20},
+      {id:'s2a4', nome:"@Configuration e @Bean", xp:25},
+      {id:'s2a5', nome:"application.properties / application.yml", xp:15},
+      {id:'s2a6', nome:"Profiles: dev, test, prod", xp:20},
+      {id:'s2a7', nome:"Spring Data JPA basics", xp:30},
+      {id:'s2a8', nome:"@Transactional: come e quando", xp:30},
+      {id:'s2a9', nome:"Spring Security fundamentals", xp:35},
+      {id:'s2a10', nome:"REST Controller e ResponseEntity", xp:25},
+    ]},
+  {id:'s3', nome:"🗄️ JPA & Database", colore:"#336791",
+    argomenti:[
+      {id:'s3a1', nome:"Entity, @Id, @GeneratedValue", xp:20},
+      {id:'s3a2', nome:"Relazioni: @OneToMany, @ManyToOne, @ManyToMany", xp:35},
+      {id:'s3a3', nome:"FetchType.LAZY vs EAGER — problemi e soluzioni", xp:30},
+      {id:'s3a4', nome:"JPQL: query su entità, JOIN FETCH", xp:30},
+      {id:'s3a5', nome:"Criteria API per query dinamiche", xp:25},
+      {id:'s3a6', nome:"N+1 problem: come identificarlo e risolverlo", xp:35},
+      {id:'s3a7', nome:"Optimistic vs Pessimistic Locking", xp:25},
+      {id:'s3a8', nome:"Entity lifecycle: managed, detached, removed", xp:25},
+      {id:'s3a9', nome:"Flyway/Liquibase: database migrations", xp:30},
+      {id:'s3a10', nome:"Indici e ottimizzazione query", xp:30},
+    ]},
+  {id:'s4', nome:"🔷 Jmix Core", colore:"#1f6feb",
+    argomenti:[
+      {id:'s4a1', nome:"Architettura Jmix: moduli e struttura progetto", xp:30},
+      {id:'s4a2', nome:"Data Model: creare entità con Studio", xp:25},
+      {id:'s4a3', nome:"Fetch Plans: cosa sono e perché servono", xp:35},
+      {id:'s4a4', nome:"DataManager vs EntityManager", xp:30},
+      {id:'s4a5', nome:"Views: definizione XML e binding", xp:30},
+      {id:'s4a6', nome:"Data Components: containers e loaders", xp:30},
+      {id:'s4a7', nome:"Actions: standard e custom", xp:25},
+      {id:'s4a8', nome:"Screen Controllers e lifecycle", xp:30},
+      {id:'s4a9', nome:"Validazione: Bean Validation + custom", xp:25},
+      {id:'s4a10', nome:"Events e ApplicationEventPublisher", xp:30},
+    ]},
+  {id:'s5', nome:"🎨 Jmix UI & Componenti", colore:"#8957e5",
+    argomenti:[
+      {id:'s5a1', nome:"Layout: VBox, HBox, Form, Grid", xp:20},
+      {id:'s5a2', nome:"DataGrid: colonne, renderer, editing", xp:30},
+      {id:'s5a3', nome:"Form e PropertyContainer", xp:25},
+      {id:'s5a4', nome:"Componenti: TextField, ComboBox, DatePicker", xp:20},
+      {id:'s5a5', nome:"EntityPicker e EntityComboBox", xp:25},
+      {id:'s5a6', nome:"Dialogs e Notifications", xp:20},
+      {id:'s5a7', nome:"Fragments: riuso componenti UI", xp:30},
+      {id:'s5a8', nome:"Temi e CSS personalizzati", xp:25},
+      {id:'s5a9', nome:"Responsive design in Jmix", xp:20},
+      {id:'s5a10', nome:"File Upload e Download", xp:25},
+    ]},
+  {id:'s6', nome:"🔐 Sicurezza & Permessi", colore:"#da3633",
+    argomenti:[
+      {id:'s6a1', nome:"Security model Jmix: roles, policies", xp:30},
+      {id:'s6a2', nome:"Resource Roles vs Row-level Roles", xp:35},
+      {id:'s6a3', nome:"@PreAuthorize e method security", xp:25},
+      {id:'s6a4', nome:"Access constraints su entità", xp:30},
+      {id:'s6a5', nome:"Configurare login e registrazione", xp:25},
+      {id:'s6a6', nome:"LDAP / SSO integration", xp:35},
+      {id:'s6a7', nome:"Audit: EntityLog e tracciamento modifiche", xp:25},
+      {id:'s6a8', nome:"Session management", xp:20},
+    ]},
+  {id:'s7', nome:"⚡ Avanzato & Best Practices", colore:"#f78166",
+    argomenti:[
+      {id:'s7a1', nome:"REST API: creazione endpoints custom", xp:30},
+      {id:'s7a2', nome:"Background Tasks e scheduling", xp:30},
+      {id:'s7a3', nome:"Reports add-on: creare report", xp:25},
+      {id:'s7a4', nome:"BPM add-on: workflow e processi", xp:35},
+      {id:'s7a5', nome:"Multitenancy in Jmix", xp:35},
+      {id:'s7a6', nome:"Testing: unit test e integration test", xp:30},
+      {id:'s7a7', nome:"Performance optimization", xp:35},
+      {id:'s7a8', nome:"Deploy: Docker, WAR, configurazioni prod", xp:30},
+      {id:'s7a9', nome:"Upgrade tra versioni Jmix", xp:25},
+      {id:'s7a10', nome:"Custom add-on: creare moduli riusabili", xp:40},
+    ]},
+];
+
+const FLASHCARDS_BASE = [
+  {id:'f1', d:"Cos'è la Dependency Injection?", r:"Pattern dove le dipendenze vengono fornite dall'esterno (container) invece di essere create internamente. Favorisce loose coupling e testabilità.", code:"@Service\npublic class MyService {\n  private final MyRepo repo;\n  \n  public MyService(MyRepo repo) {\n    this.repo = repo;\n  }\n}"},
+  {id:'f2', d:"Differenza tra @Component, @Service, @Repository?", r:"Semanticamente diversi ma tecnicamente equivalenti. @Repository aggiunge traduzione eccezioni DB. @Service indica logica business. @Component è generico."},
+  {id:'f3', d:"Cos'è un Fetch Plan in Jmix?", r:"Definisce quali attributi e relazioni caricare dal DB. Evita lazy loading exceptions e ottimizza le query.", code:"@FetchPlan({\n  @FetchPlanProperty(\"name\"),\n  @FetchPlanProperty(\"customer\", \n    fetchPlan = \"customer-brief\")\n})"},
+  {id:'f4', d:"LAZY vs EAGER loading?", r:"LAZY: carica la relazione solo quando accedi. EAGER: carica sempre tutto subito. LAZY è default per @OneToMany/@ManyToMany."},
+  {id:'f5', d:"Cos'è il problema N+1?", r:"Carichi N entità e per ognuna fai una query separata per le relazioni = N+1 query. Soluzione: JOIN FETCH o Fetch Plan.", code:"// MALE: N+1\nfor (Order o : orders) {\n  o.getCustomer().getName();\n}\n\n// BENE:\nSELECT o FROM Order o\nJOIN FETCH o.customer"},
+  {id:'f6', d:"DataManager vs EntityManager?", r:"DataManager è l'API Jmix: gestisce Fetch Plans, security, eventi. EntityManager è JPA puro. Usa DataManager di default!"},
+  {id:'f7', d:"Cosa fa @Transactional?", r:"Gestisce begin/commit/rollback. Tutto nel metodo è atomico. Se c'è eccezione → rollback. Funziona solo su chiamate esterne (proxy)!", code:"@Transactional\npublic void saveOrder(Order o) {\n  dataManager.save(o);\n}"},
+  {id:'f8', d:"Checked vs Unchecked exceptions?", r:"Checked: devi dichiararle o gestirle. Unchecked (RuntimeException): propagate automaticamente. @Transactional rollback solo per unchecked."},
+  {id:'f9', d:"Cosa sono i Data Components?", r:"Collegano UI e dati: InstanceContainer (singola entità), CollectionContainer (lista), DataLoader, DataContext (traccia modifiche)."},
+  {id:'f10', d:"Come creare un'Action custom?", r:"Estendi BaseAction o usa @Subscribe su eventi. Le action sono riusabili su bottoni, tabelle, menu.", code:"@Subscribe(\"myButton\")\nvoid onClick(ClickEvent e) {\n  notifications.show(\"OK!\");\n}"},
+  {id:'f11', d:"Resource Role vs Row-level Role?", r:"Resource Role: permessi su schermate/entità (CRUD). Row-level Role: filtra QUALI righe puoi vedere (es. solo ordini del tuo dipartimento)."},
+  {id:'f12', d:"Cos'è Optional?", r:"Wrapper che può contenere un valore o essere vuoto. Evita null e rende esplicito che un valore potrebbe mancare.", code:"Optional<User> user = \n  repo.findById(id);\n\nString name = user\n  .map(User::getName)\n  .orElse(\"Guest\");"},
+  {id:'f13', d:"Stream API: operazioni principali?", r:"filter() seleziona, map() trasforma, collect() raccoglie, reduce() aggrega, flatMap() appiattisce, sorted() ordina.", code:"users.stream()\n  .filter(User::isActive)\n  .map(User::getName)\n  .collect(toList());"},
+  {id:'f14', d:"Come gestire relazioni bidirezionali?", r:"Un lato è 'owning' (@JoinColumn), l'altro è 'inverse' (mappedBy). Devi settare ENTRAMBI i lati!", code:"// Order (owning)\n@ManyToOne\nCustomer customer;\n\n// Customer (inverse)\n@OneToMany(mappedBy=\"customer\")\nList<Order> orders;"},
+  {id:'f15', d:"Cosa sono i Profiles in Spring?", r:"Configurazioni ambiente-specifiche. Attivi con spring.profiles.active. application-dev.yml, application-prod.yml."},
+  {id:'f16', d:"Come funziona il DataContext?", r:"Traccia tutte le modifiche alle entità. Quando chiami save(), committa tutto insieme. Come un 'Unit of Work'."},
+  {id:'f17', d:"Best practice per query JPQL?", r:"Usa named parameters (:param) MAI concatenazione! Preferisci JOIN FETCH. Usa pagination.", code:"// BENE\n\"WHERE o.status = :status\"\n\n// MALE\n\"WHERE status='\" + s + \"'\""},
+  {id:'f18', d:"Come testare un Service?", r:"@SpringBootTest per integration test. @DataJpaTest per solo JPA. Mock con @MockBean.", code:"@SpringBootTest\nclass OrderServiceTest {\n  @Autowired OrderService svc;\n  @MockBean EmailService email;\n}"},
+];
+
+const TIPS = [
+  "💡 Usa constructor injection invece di @Autowired su field — più testabile!",
+  "💡 In Jmix, preferisci DataManager a EntityManager per la security automatica.",
+  "💡 Fetch Plan _local carica solo attributi diretti, non relazioni.",
+  "💡 @Transactional su metodi privati non funziona! Il proxy non lo intercetta.",
+  "💡 Ctrl+Shift+A in IntelliJ → cerca qualsiasi azione.",
+  "💡 Optional.orElseThrow() è meglio di .get() — fallisce con messaggio chiaro.",
+  "💡 Non mischiare logica business nei controller — tienila nei Service.",
+  "💡 @Slf4j di Lombok per logging: log.info(), log.error().",
+  "💡 JPQL lavora su entità Java, non tabelle SQL — usa nomi delle classi!",
+  "💡 DataContext.merge() importa un'entità nel contesto.",
+  "💡 Resource Role = cosa puoi fare. Row-level = su quali dati.",
+  "💡 @EventListener per reagire a EntityChangedEvent.",
+];
+
+const LIVELLI = [
+  {min:0,next:200,nome:"Intern",emoji:"🌱",color:"#238636"},
+  {min:200,next:500,nome:"Junior Dev",emoji:"💻",color:"#1f6feb"},
+  {min:500,next:1000,nome:"Developer",emoji:"⚡",color:"#8957e5"},
+  {min:1000,next:1800,nome:"Senior Dev",emoji:"🎯",color:"#f78166"},
+  {min:1800,next:3000,nome:"Lead Dev",emoji:"🚀",color:"#da3633"},
+  {min:3000,next:5000,nome:"Architect",emoji:"🏗️",color:"#6e40c9"},
+  {min:5000,next:Infinity,nome:"Jmix Master",emoji:"👑",color:"#f0883e"},
+];
+function getLv(pts){return LIVELLI.slice().reverse().find(l=>pts>=l.min)||LIVELLI[0];}
+
+let DB={xpTot:0,argomentiDone:{},myFlashcards:[],fcStats:{}};
+function dbLoad(){const r=localStorage.getItem("jmix_mastery_v2");if(r)try{DB=JSON.parse(r);}catch(e){}}
+function dbSave(){localStorage.setItem("jmix_mastery_v2",JSON.stringify(DB));}
+dbLoad();
+
+function goPage(id,btn){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));document.getElementById("page-"+id).classList.add("active");if(btn)btn.classList.add("active");}
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800);}
+function totArgomenti(){return SEZIONI.reduce((s,sez)=>s+sez.argomenti.length,0);}
+function argDone(){return Object.values(DB.argomentiDone).filter(Boolean).length;}
+function addXP(n,msg){DB.xpTot=(DB.xpTot||0)+n;dbSave();showToast(`+${n} XP — ${msg}`);updateBanner();}
+function removeXP(n){DB.xpTot=Math.max(0,(DB.xpTot||0)-n);dbSave();updateBanner();}
+
+function updateBanner(){
+  const tot=DB.xpTot||0;const lv=getLv(tot);
+  const el=id=>document.getElementById(id);
+  if(el("home-xp"))el("home-xp").textContent=tot.toLocaleString("it-IT");
+  if(el("home-lv-emoji"))el("home-lv-emoji").textContent=lv.emoji;
+  if(el("home-lv-nome"))el("home-lv-nome").textContent=lv.nome;
+  const done=argDone();const tot2=totArgomenti();const pct=Math.round(done/tot2*100);
+  if(el("home-pct"))el("home-pct").textContent=pct+"%";
+  if(el("home-prog-fill"))el("home-prog-fill").style.width=pct+"%";
+  if(el("home-ms-count"))el("home-ms-count").textContent=`${done} / ${tot2} argomenti completati`;
+}
+
+function renderHome(){updateBanner();document.getElementById("home-tip").textContent=TIPS[Math.floor(Math.random()*TIPS.length)];}
+
+function renderStudio(){
+  const el=document.getElementById("studio-content");
+  el.innerHTML=SEZIONI.map(sez=>{
+    const done=sez.argomenti.filter(a=>DB.argomentiDone[a.id]).length;
+    const tot=sez.argomenti.length;const pct=Math.round(done/tot*100);
+    const open=DB._sezOpen&&DB._sezOpen[sez.id];
+    return`<div class="sez-card">
+      <div class="sez-hdr" onclick="toggleSez('${sez.id}')">
+        <div>
+          <div class="sez-nome">${sez.nome}</div>
+          <div class="sez-sub">${done}/${tot} · ${sez.argomenti.reduce((s,a)=>s+(DB.argomentiDone[a.id]?a.xp:0),0)} XP</div>
+          ${done>0?`<div class="prog-bar" style="margin-top:5px;"><div class="prog-fill" style="width:${pct}%;background:${sez.colore};"></div></div>`:''}
+        </div>
+        <span class="sez-arrow ${open?'open':''}">›</span>
+      </div>
+      <div class="sez-body" style="max-height:${open?'3000px':'0'};">
+        ${sez.argomenti.map(a=>{
+          const isDone=DB.argomentiDone[a.id];
+          return`<div class="arg-row" onclick="toggleArgomento('${a.id}',${a.xp})">
+            <div class="arg-chk ${isDone?'on':''}"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></div>
+            <div class="arg-nome ${isDone?'done':''}">${a.nome}</div>
+            <span class="arg-xp">${isDone?'✓':'+'+a.xp}</span>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+  }).join("");
+}
+function toggleSez(id){if(!DB._sezOpen)DB._sezOpen={};DB._sezOpen[id]=!DB._sezOpen[id];renderStudio();}
+function toggleArgomento(argId,xp){
+  if(DB.argomentiDone[argId]){DB.argomentiDone[argId]=false;removeXP(xp);}
+  else{DB.argomentiDone[argId]=true;dbSave();addXP(xp,"argomento completato 📚");}
+  dbSave();renderStudio();updateBanner();
+}
+
+let fcQueue=[],fcIdx=0,fcRispostaVisible=false;
+function getAllFlashcards(){return[...FLASHCARDS_BASE,...(DB.myFlashcards||[]).map(c=>({...c,isCustom:true}))];}
+function renderFCPage(){switchFCTab('studia');}
+function switchFCTab(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('tc-'+tab).classList.add('active');
+  if(tab==='studia')initFlashcard();else renderMyFlashcards();
+}
+function initFlashcard(){fcQueue=[...getAllFlashcards()].sort(()=>Math.random()-.5);fcIdx=0;fcRispostaVisible=false;renderFC();}
+function escHtml(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function renderFC(){
+  const el=document.getElementById("fc-content");
+  if(!fcQueue.length){el.innerHTML='<div class="empty">Nessuna flashcard</div>';return;}
+  const card=fcQueue[fcIdx];const totale=fcQueue.length;
+  const stats=DB.fcStats[card.id]||{ok:0,rip:0};
+  el.innerHTML=`
+    <div class="fc-progress">${fcIdx+1}/${totale} · ✓${stats.ok} · ↺${stats.rip}</div>
+    <div class="fc-card" onclick="mostraRisposta()">
+      <div class="fc-domanda">${escHtml(card.d)}${card.isCustom?'<span class="fc-custom-badge">MIA</span>':''}</div>
+      <div class="fc-risposta ${fcRispostaVisible?'show':''}">${escHtml(card.r)}${card.code?`<div class="fc-code">${escHtml(card.code)}</div>`:''}</div>
+      <div class="fc-hint">${fcRispostaVisible?'':'Tocca per la risposta'}</div>
+    </div>
+    ${fcRispostaVisible?`<div class="fc-nav"><button class="fc-btn-rip" onclick="fcRipeti()">↺ Ripeti</button><button class="fc-btn-ok" onclick="fcOk()">✓ Sapevo</button></div>`:``}
+    <button class="btn-sm" onclick="initFlashcard()" style="width:100%;margin-top:8px;">🔀 Rimescola</button>`;
+}
+function mostraRisposta(){fcRispostaVisible=true;renderFC();}
+function fcOk(){
+  const card=fcQueue[fcIdx];if(!DB.fcStats[card.id])DB.fcStats[card.id]={ok:0,rip:0};
+  DB.fcStats[card.id].ok++;dbSave();fcQueue.splice(fcIdx,1);
+  if(!fcQueue.length){document.getElementById("fc-content").innerHTML=`<div class="card" style="text-align:center;padding:28px;"><div style="font-size:32px;margin-bottom:8px;">🎉</div><div style="font-size:16px;font-weight:600;">Mazzo completato!</div><button class="btn" style="margin-top:16px;" onclick="initFlashcard()">Ricomincia</button></div>`;addXP(15,"mazzo completato! 🃏");return;}
+  if(fcIdx>=fcQueue.length)fcIdx=0;fcRispostaVisible=false;renderFC();
+}
+function fcRipeti(){
+  const card=fcQueue[fcIdx];if(!DB.fcStats[card.id])DB.fcStats[card.id]={ok:0,rip:0};
+  DB.fcStats[card.id].rip++;dbSave();fcQueue.push(fcQueue.splice(fcIdx,1)[0]);
+  if(fcIdx>=fcQueue.length)fcIdx=0;fcRispostaVisible=false;renderFC();
+}
+
+function apriModalFC(){document.getElementById("fc-new-q").value="";document.getElementById("fc-new-a").value="";document.getElementById("fc-new-code").value="";document.getElementById("modal-fc").classList.remove("hidden");}
+function chiudiModalFC(){document.getElementById("modal-fc").classList.add("hidden");}
+document.getElementById("modal-fc").addEventListener("click",e=>{if(e.target===document.getElementById("modal-fc"))chiudiModalFC();});
+function salvaFlashcard(){
+  const d=document.getElementById("fc-new-q").value.trim();
+  const r=document.getElementById("fc-new-a").value.trim();
+  if(!d||!r){showToast("Inserisci domanda e risposta");return;}
+  const code=document.getElementById("fc-new-code").value.trim()||null;
+  if(!DB.myFlashcards)DB.myFlashcards=[];
+  DB.myFlashcards.push({id:'c'+Date.now(),d,r,code,ts:Date.now()});
+  dbSave();chiudiModalFC();addXP(10,"flashcard creata 🃏");renderMyFlashcards();
+}
+function renderMyFlashcards(){
+  const el=document.getElementById("myfc-lista");
+  const list=[...(DB.myFlashcards||[])].reverse();
+  if(!list.length){el.innerHTML=`<div class="card"><div class="empty">Nessuna flashcard creata</div></div>`;return;}
+  el.innerHTML=list.map(c=>`<div class="myfc-item"><div class="myfc-top"><div class="myfc-q">${escHtml(c.d)}</div><button class="btn-del" onclick="eliminaFC('${c.id}')">✕</button></div><div class="myfc-a">${escHtml(c.r)}</div></div>`).join("");
+}
+function eliminaFC(id){if(!confirm("Eliminare questa flashcard?"))return;DB.myFlashcards=DB.myFlashcards.filter(c=>c.id!==id);removeXP(10);dbSave();renderMyFlashcards();showToast("Eliminata");}
+
+function renderProgressi(){
+  const el=document.getElementById("prog-content");
+  const pts=DB.xpTot||0;const lv=getLv(pts);const lvIdx=LIVELLI.indexOf(lv);
+  const pct=lv.next<Infinity?Math.min(100,Math.round((pts-lv.min)/(lv.next-lv.min)*100)):100;
+  const nextLv=LIVELLI[lvIdx+1];const done=argDone();const tot=totArgomenti();
+  const fcOkTot=Object.values(DB.fcStats||{}).reduce((s,v)=>s+(v.ok||0),0);
+  const myFcTot=(DB.myFlashcards||[]).length;
+  const lvPreview=LIVELLI.slice(Math.max(0,lvIdx-1),Math.min(LIVELLI.length,lvIdx+4)).map(l=>{
+    const iC=l===lv,iP=LIVELLI.indexOf(l)<lvIdx;
+    return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #21262d;opacity:${iP?.5:1}"><span style="font-size:18px;width:26px;text-align:center;">${l.emoji}</span><div style="flex:1;"><div style="font-size:13px;font-weight:${iC?600:400};color:${iC?'#58a6ff':'#7d8590'};">${l.nome}${iC?' <span style="font-size:10px;background:#238636;color:#fff;padding:1px 6px;border-radius:10px;">now</span>':''}</div><div style="font-size:11px;color:#7d8590;">${l.min} XP</div></div></div>`;
+  }).join("");
+  const sezProg=SEZIONI.map(sez=>{const d=sez.argomenti.filter(a=>DB.argomentiDone[a.id]).length;const t=sez.argomenti.length;const p=Math.round(d/t*100);return`<div style="margin-bottom:10px;"><div class="prog-label"><span style="font-size:12px;">${sez.nome}</span><span style="font-weight:600;">${d}/${t}</span></div><div class="prog-bar"><div class="prog-fill" style="width:${p}%;background:${sez.colore};"></div></div></div>`;}).join("");
+  el.innerHTML=`
+    <div class="lv-card" style="background:${lv.color};"><div class="lv-emoji">${lv.emoji}</div><div class="lv-nome">${lv.nome}</div><div class="lv-pts">${pts.toLocaleString("it-IT")}</div><div class="lv-sub">XP totali</div>${nextLv?`<div class="lv-next">${pct}% verso ${nextLv.nome} ${nextLv.emoji}</div><div class="lv-bar-bg" style="background:rgba(0,0,0,.35);"><div class="lv-bar-fill" style="width:${pct}%;"></div></div>`:`<div class="lv-next">Livello massimo 👑</div>`}</div>
+    <div class="stats-grid"><div class="stat-box"><div class="stat-val">${done}/${tot}</div><div class="stat-lbl">Argomenti</div></div><div class="stat-box"><div class="stat-val">${myFcTot}</div><div class="stat-lbl">Mie flashcard</div></div><div class="stat-box"><div class="stat-val">${fcOkTot}</div><div class="stat-lbl">Risposte OK</div></div><div class="stat-box"><div class="stat-val">${Math.round(done/tot*100)}%</div><div class="stat-lbl">Completamento</div></div></div>
+    <div class="card"><div class="card-title">Per sezione</div>${sezProg}</div>
+    <div class="card"><div class="card-title">Livelli</div>${lvPreview}</div>
+    <div class="card"><div class="card-title">Guida XP</div><div style="font-size:13px;color:#7d8590;line-height:1.9;">📚 Argomento → 15–40 XP<br>🃏 Flashcard creata → +10 XP<br>🎉 Mazzo completato → +15 XP</div></div>`;
+}
+
+renderHome();updateBanner();
+</script>
+</body>
+</html>

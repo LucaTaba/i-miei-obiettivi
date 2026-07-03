@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Me Stesso">
+<title>Me Stesso</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh;padding-bottom:5.5rem;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e8e8e4;display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);}
+.nav-btn{flex:1;padding:11px 2px 9px;background:none;border:none;font-family:inherit;font-size:9.5px;color:#bbb;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;-webkit-tap-highlight-color:transparent;}
+.nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.nav-btn.active{color:#1a1a1a;}
+.page{display:none;max-width:480px;margin:0 auto;padding:1.4rem 1.2rem 2rem;}
+.page.active{display:block;}
+h1{font-size:20px;font-weight:600;margin-bottom:1.1rem;}
+.card{background:#fff;border-radius:14px;padding:15px;margin-bottom:11px;border:1px solid #e8e8e4;}
+.card-title{font-size:10.5px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.055em;margin-bottom:11px;}
+input,textarea,select{width:100%;font-size:15px;padding:10px 12px;border:1px solid #e0e0e0;border-radius:10px;background:#fff;color:#1a1a1a;font-family:inherit;-webkit-appearance:none;margin-bottom:8px;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#999;}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:32px;}
+label{display:block;font-size:10.5px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.055em;margin-bottom:5px;}
+.btn{padding:13px;background:#1a1a1a;color:#fff;border:none;border-radius:11px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;width:100%;-webkit-tap-highlight-color:transparent;}
+.btn:active{opacity:.75;}
+.btn-sm{padding:6px 12px;background:none;border:1px solid #e0e0e0;border-radius:8px;font-size:12.5px;color:#888;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn-sm:active{background:#f5f5f0;}
+.btn-del{padding:4px 9px;background:none;border:1px solid #fcc;border-radius:7px;font-size:11.5px;color:#c55;cursor:pointer;font-family:inherit;}
+
+/* BANNER */
+.banner{background:#1a1a1a;color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+.banner-main{font-size:30px;font-weight:600;letter-spacing:-1px;line-height:1;}
+.banner-label{font-size:11px;opacity:.65;margin-top:2px;}
+.banner-right{text-align:right;}
+.banner-sub{font-size:16px;font-weight:600;}
+.banner-sub-label{font-size:11px;opacity:.65;margin-top:2px;}
+
+/* LIVELLO */
+.lv-card{border-radius:14px;padding:18px 20px;margin-bottom:12px;color:#fff;}
+.lv-emoji{font-size:28px;margin-bottom:5px;}
+.lv-nome{font-size:14px;font-weight:600;opacity:.85;margin-bottom:3px;}
+.lv-pts{font-size:36px;font-weight:600;letter-spacing:-1.5px;line-height:1;}
+.lv-sub{font-size:12px;opacity:.6;margin:5px 0 13px;}
+.lv-bar-bg{height:6px;border-radius:3px;overflow:hidden;}
+.lv-bar-fill{height:100%;border-radius:3px;background:rgba(255,255,255,.8);}
+.lv-next{font-size:11px;opacity:.6;margin-bottom:4px;}
+
+/* STREAK */
+.streak-bar{display:flex;gap:4px;margin:8px 0;}
+.streak-day{flex:1;height:28px;border-radius:5px;background:#f0f0eb;display:flex;align-items:center;justify-content:center;font-size:9px;color:#bbb;font-weight:600;}
+.streak-day.done{background:#1a1a1a;color:#fff;}
+.streak-day.today{background:#2d7a4f;color:#fff;}
+
+/* CHECK */
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;}
+.check-btn{padding:11px 8px;border:1.5px solid #e0e0e0;border-radius:12px;background:#fff;font-family:inherit;font-size:12.5px;font-weight:500;color:#666;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent;transition:all .15s;}
+.check-btn.active{background:#f0f0eb;border-color:#1a1a1a;color:#1a1a1a;}
+
+/* PROGRESS */
+.prog-bar{height:5px;background:#f0f0eb;border-radius:3px;overflow:hidden;margin:5px 0;}
+.prog-fill{height:100%;background:#1a1a1a;border-radius:3px;transition:width .35s;}
+.prog-fill.green{background:#1e7a45;}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;color:#888;margin-bottom:3px;}
+
+/* GUARDAROBA TAB */
+.guarda-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none;}
+.guarda-tabs::-webkit-scrollbar{display:none;}
+.guarda-tab{flex-shrink:0;padding:8px 14px;border-radius:20px;border:1.5px solid #e0e0e0;background:#fff;font-size:12.5px;font-weight:600;color:#888;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
+.guarda-tab.active{background:#1a1a1a;border-color:#1a1a1a;color:#fff;}
+
+/* VESTITO */
+.vestito-row{display:flex;align-items:flex-start;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f0f0eb;}
+.vestito-row:last-child{border-bottom:none;}
+.vestito-nome{font-size:14px;font-weight:500;}
+.vestito-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px;}
+
+/* TAG */
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;}
+.tag-green{background:#e8f5e9;color:#2e7d32;}
+.tag-amber{background:#fff3e0;color:#e65100;}
+.tag-red{background:#fce4ec;color:#c62828;}
+.tag-blue{background:#e3f2fd;color:#1565c0;}
+.tag-grey{background:#f0f0eb;color:#666;}
+
+/* VOTO */
+.voto-row{display:flex;gap:6px;margin:8px 0;}
+.voto-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid #e0e0e0;background:#fff;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;}
+.voto-btn.active{background:#1a1a1a;border-color:#1a1a1a;color:#fff;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px;}
+.stat-box{background:#f5f5f0;border-radius:10px;padding:11px;}
+.stat-val{font-size:21px;font-weight:600;}
+.stat-lbl{font-size:10.5px;color:#888;margin-top:2px;}
+
+/* LIBRO CARD */
+.libro-card{padding:11px 0;border-bottom:1px solid #f0f0eb;}
+.libro-card:last-child{border-bottom:none;}
+
+/* RICETTA */
+.ricetta-card{background:#fff;border-radius:12px;padding:13px 14px;margin-bottom:9px;border:1px solid #e8e8e4;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:flex-end;}
+.modal-bg.hidden{display:none;}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom));width:100%;max-height:92vh;overflow-y:auto;}
+.modal h2{font-size:16px;font-weight:600;margin-bottom:14px;}
+.modal-close{float:right;background:none;border:none;font-size:24px;color:#bbb;cursor:pointer;margin-top:-4px;line-height:1;}
+
+/* SLIDER PROGRESSO */
+input[type=range]{-webkit-appearance:none;height:6px;border-radius:3px;background:#e0e0e0;outline:none;padding:0;margin-bottom:4px;border:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#1a1a1a;cursor:pointer;}
+
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(4px);background:#1a1a1a;color:#fff;padding:9px 20px;border-radius:20px;font-size:13.5px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:500;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.empty{text-align:center;font-size:13px;color:#bbb;padding:1.8rem 0;}
+</style>
+</head>
+<body>
+
+<!-- MODAL: CHECK -->
+<div class="modal-bg hidden" id="modal-check">
+  <div class="modal">
+    <button class="modal-close" onclick="chiudi('modal-check')">×</button>
+    <h2>Check del giorno ✓</h2>
+    <div class="card-title">Cosa hai fatto oggi per te?</div>
+    <div class="check-grid" id="check-grid"></div>
+    <div style="height:10px;"></div>
+    <label>Note rapide (opzionale)</label>
+    <textarea id="check-note" rows="2" placeholder="Qualcosa di specifico..." style="resize:none;font-size:14px;"></textarea>
+    <button class="btn" onclick="salvaCheck()">Salva check</button>
+  </div>
+</div>
+
+<!-- MODAL: VESTITO -->
+<div class="modal-bg hidden" id="modal-vestito">
+  <div class="modal">
+    <button class="modal-close" onclick="chiudi('modal-vestito')">×</button>
+    <h2 id="mv-title">Aggiungi capo</h2>
+    <label>Nome / descrizione</label>
+    <input type="text" id="v-nome" placeholder="es. Camicia oxford bianca, Jeans slim blu...">
+    <label>Categoria</label>
+    <select id="v-cat">
+      <option value="maglie">👕 Maglie / T-shirt</option>
+      <option value="camicie">👔 Camicie</option>
+      <option value="maglioni">🧥 Maglioni / felpe</option>
+      <option value="pantaloni">👖 Pantaloni</option>
+      <option value="jeans">🩲 Jeans</option>
+      <option value="giacche">🧥 Giacche / cappotti</option>
+      <option value="scarpe">👟 Scarpe</option>
+      <option value="accessori">🎒 Accessori</option>
+    </select>
+    <label>Stato</label>
+    <select id="v-stato">
+      <option value="ok">✅ Ho e va bene</option>
+      <option value="da_comprare">🛒 Da comprare</option>
+      <option value="da_buttare">🗑 Da buttare / sostituire</option>
+      <option value="wishlist">💭 Lista desideri</option>
+    </select>
+    <label>Colore / brand / prezzo (opzionale)</label>
+    <input type="text" id="v-dettaglio" placeholder="es. Navy, Zara, €29">
+    <label>Note (opzionale)</label>
+    <textarea id="v-note" rows="2" placeholder="Quando usarlo, con cosa abbinarlo..." style="resize:none;font-size:14px;margin-bottom:10px;"></textarea>
+    <button class="btn" onclick="salvaVestito()">Salva</button>
+  </div>
+</div>
+
+<!-- MODAL: SESSIONE LETTURA -->
+<div class="modal-bg hidden" id="modal-lettura">
+  <div class="modal">
+    <button class="modal-close" onclick="chiudi('modal-lettura')">×</button>
+    <h2>Sessione di lettura 📖</h2>
+    <label>Libro</label>
+    <input type="text" id="let-libro" placeholder="Titolo del libro">
+    <label>Minuti letti</label>
+    <input type="number" id="let-minuti" placeholder="30" min="1" max="480" inputmode="numeric" style="font-size:22px;font-weight:600;text-align:center;">
+    <label>Note (opzionale)</label>
+    <textarea id="let-note" rows="2" placeholder="Fino a dove sei arrivato, cosa hai letto..." style="resize:none;font-size:14px;margin-bottom:10px;"></textarea>
+    <button class="btn" onclick="salvaLettura()">Salva sessione</button>
+  </div>
+</div>
+
+<!-- MODAL: AGGIUNGI/MODIFICA LIBRO -->
+<div class="modal-bg hidden" id="modal-libro">
+  <div class="modal">
+    <button class="modal-close" onclick="chiudi('modal-libro')">×</button>
+    <h2 id="ml-title">Aggiungi libro</h2>
+    <label>Titolo</label>
+    <input type="text" id="l-titolo" placeholder="es. L'alchimista">
+    <label>Autore</label>
+    <input type="text" id="l-autore" placeholder="es. Paulo Coelho">
+    <label>Stato</label>
+    <select id="l-stato" onchange="toggleProgresso()">
+      <option value="in_corso">📖 In corso</option>
+      <option value="letto">✅ Letto</option>
+      <option value="wishlist">💭 Voglio leggerlo</option>
+    </select>
+    <div id="l-progresso-box">
+      <label>Avanzamento lettura</label>
+      <input type="range" id="l-progresso" min="0" max="100" value="0" oninput="aggiornaSliderLabel()">
+      <div style="text-align:center;font-size:16px;font-weight:600;color:#1a1a1a;margin-bottom:8px;" id="l-prog-label">0%</div>
+    </div>
+    <label>Voto (se letto)</label>
+    <div class="voto-row" id="l-voto-row"></div>
+    <label>Note / impressioni</label>
+    <textarea id="l-note" rows="2" placeholder="Cosa ti ha colpito, consiglieresti..." style="resize:none;font-size:14px;margin-bottom:10px;"></textarea>
+    <button class="btn" onclick="salvaLibro()">Salva</button>
+  </div>
+</div>
+
+<!-- MODAL: RICETTA -->
+<div class="modal-bg hidden" id="modal-ricetta">
+  <div class="modal">
+    <button class="modal-close" onclick="chiudi('modal-ricetta')">×</button>
+    <h2 id="mr-title">Ricetta provata 👨‍🍳</h2>
+    <label>Nome piatto</label>
+    <input type="text" id="r-nome" placeholder="es. Carbonara, Risotto ai funghi...">
+    <label>Difficoltà</label>
+    <select id="r-diff">
+      <option value="1">⭐ Facile</option>
+      <option value="2">⭐⭐ Media</option>
+      <option value="3">⭐⭐⭐ Difficile</option>
+    </select>
+    <label>Com'è venuta? (voto)</label>
+    <div class="voto-row" id="r-voto-row"></div>
+    <label>La rifaresti?</label>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button class="btn-sm" id="r-rifare-si" onclick="setRifare(true)" style="flex:1;padding:10px;">✅ Sì</button>
+      <button class="btn-sm" id="r-rifare-no" onclick="setRifare(false)" style="flex:1;padding:10px;">❌ No</button>
+    </div>
+    <label>Note — com'è andata, cosa miglioreresti</label>
+    <textarea id="r-note" rows="3" placeholder="es. Ottima ma troppo salata, proverò con meno sale..." style="resize:none;font-size:14px;margin-bottom:10px;"></textarea>
+    <button class="btn" onclick="salvaRicetta()">Salva ricetta</button>
+  </div>
+</div>
+
+<!-- PAGE: HOME -->
+<div class="page active" id="page-home">
+  <h1>Me Stesso ✨</h1>
+  <div class="banner">
+    <div>
+      <div class="banner-main" id="home-xp">0</div>
+      <div class="banner-label">XP totali</div>
+    </div>
+    <div class="banner-right">
+      <div id="home-lv-emoji" style="font-size:22px;"></div>
+      <div class="banner-sub" id="home-lv-nome" style="font-size:13px;"></div>
+      <div class="banner-sub-label" id="home-streak-lbl"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Settimana in corso</div>
+    <div class="streak-bar" id="home-week-bar"></div>
+    <div style="font-size:11px;color:#888;margin-top:4px;" id="home-week-label"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Check di oggi</div>
+    <div id="home-check-oggi" style="font-size:13px;color:#888;margin-bottom:10px;"></div>
+    <button class="btn" onclick="apriCheck()">+ Segna attività di oggi</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Accesso rapido</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="btn" style="font-size:13px;padding:11px;" onclick="goPage('guarda',document.getElementById('nav-guarda'))">👔 Guardaroba</button>
+      <button class="btn" style="font-size:13px;padding:11px;" onclick="apriModalLettura()">📖 Leggi</button>
+      <button class="btn" style="font-size:13px;padding:11px;" onclick="apriModalRicetta()">👨‍🍳 Cucina</button>
+      <button class="btn" style="font-size:13px;padding:11px;" onclick="goPage('lettura',document.getElementById('nav-lettura'));renderLettura();">📚 Libreria</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: GUARDAROBA -->
+<div class="page" id="page-guarda">
+  <h1>Guardaroba 👔</h1>
+  <div class="guarda-tabs" id="guarda-tabs"></div>
+  <div id="guarda-content"></div>
+</div>
+
+<!-- PAGE: LETTURA -->
+<div class="page" id="page-lettura">
+  <h1>Lettura 📖</h1>
+  <div style="display:flex;gap:8px;margin-bottom:12px;">
+    <button class="btn" style="flex:1;font-size:13px;padding:11px;" onclick="apriModalLettura()">+ Sessione</button>
+    <button class="btn" style="flex:1;font-size:13px;padding:11px;" onclick="apriModalLibro()">+ Libro</button>
+  </div>
+  <div id="lettura-content"></div>
+</div>
+
+<!-- PAGE: CUCINA -->
+<div class="page" id="page-cucina">
+  <h1>Cucina 👨‍🍳</h1>
+  <button class="btn" style="margin-bottom:12px;" onclick="apriModalRicetta()">+ Nuova ricetta</button>
+  <div id="cucina-content"></div>
+</div>
+
+<!-- PAGE: PROGRESSI -->
+<div class="page" id="page-prog">
+  <h1>Progressi</h1>
+  <div id="prog-content"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" id="nav-home" onclick="goPage('home',this);renderHome();">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+  </button>
+  <button class="nav-btn" id="nav-guarda" onclick="goPage('guarda',this);renderGuardaroba();">
+    <svg viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H5v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V10h1.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>Guardaroba
+  </button>
+  <button class="nav-btn" id="nav-lettura" onclick="goPage('lettura',this);renderLettura();">
+    <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Lettura
+  </button>
+  <button class="nav-btn" id="nav-cucina" onclick="goPage('cucina',this);renderCucina();">
+    <svg viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>Cucina
+  </button>
+  <button class="nav-btn" id="nav-prog" onclick="goPage('prog',this);renderProgressi();">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Progressi
+  </button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════
+// COSTANTI
+// ═══════════════════════════════════
+const CHECK_ITEMS = [
+  {id:'barba',   label:'✂️ Barba curata',     xp:5},
+  {id:'capelli', label:'💈 Capelli ok',        xp:5},
+  {id:'outfit',  label:'👔 Outfit soddisfatto',xp:10},
+  {id:'profumo', label:'🌸 Profumo messo',     xp:5},
+  {id:'igiene',  label:'🚿 Cura igiene extra', xp:5},
+  {id:'ordine',  label:'🏠 Sistemato qualcosa',xp:10},
+];
+
+const GUARDA_CATS = [
+  {id:'maglie',    label:'👕 Maglie'},
+  {id:'camicie',   label:'👔 Camicie'},
+  {id:'maglioni',  label:'🧥 Maglioni'},
+  {id:'pantaloni', label:'👖 Pantaloni'},
+  {id:'jeans',     label:'🩲 Jeans'},
+  {id:'giacche',   label:'🧥 Giacche'},
+  {id:'scarpe',    label:'👟 Scarpe'},
+  {id:'accessori', label:'🎒 Accessori'},
+];
+
+const STATO_INFO = {
+  ok:          {label:'Ho e va bene',      tagCls:'tag-green'},
+  da_comprare: {label:'Da comprare',       tagCls:'tag-amber'},
+  da_buttare:  {label:'Da buttare',        tagCls:'tag-red'},
+  wishlist:    {label:'Lista desideri',    tagCls:'tag-blue'},
+};
+
+const LIVELLI = [
+  {min:0,    next:150,  nome:"Sé stesso",            emoji:"🌱", color:"#5a8a6a"},
+  {min:150,  next:400,  nome:"Consapevole",           emoji:"👁",  color:"#4a7ab0"},
+  {min:400,  next:800,  nome:"Curato",                emoji:"✨",  color:"#7a5a9a"},
+  {min:800,  next:1500, nome:"Stile personale",       emoji:"👔",  color:"#c08030"},
+  {min:1500, next:2500, nome:"Presenza",              emoji:"🔥",  color:"#c05030"},
+  {min:2500, next:4000, nome:"Carisma",               emoji:"💎",  color:"#305090"},
+  {min:4000, next:Infinity, nome:"La Versione Migliore", emoji:"👑", color:"#1a1a1a"},
+];
+function getLv(pts){return LIVELLI.slice().reverse().find(l=>pts>=l.min)||LIVELLI[0];}
+
+// ═══════════════════════════════════
+// DB
+// ═══════════════════════════════════
+let DB = {
+  xpTot: 0,
+  checkLog: [],
+  streakDays: [],
+  vestiti: [],
+  libri: [],
+  sessioni: [],
+  ricette: [],
+};
+function dbLoad(){const r=localStorage.getItem("me_stesso_v2");if(r)try{DB=JSON.parse(r);}catch(e){}}
+function dbSave(){localStorage.setItem("me_stesso_v2",JSON.stringify(DB));}
+dbLoad();
+
+// ═══════════════════════════════════
+// STATE
+// ═══════════════════════════════════
+let checkSel = new Set();
+let guardaCat = 'maglie';
+let vestitoEditId = null;
+let libroEditId = null;
+let libroVotoSel = 0;
+let ricettaEditId = null;
+let ricettaVotoSel = 0;
+let ricettaRifareSel = null;
+
+// ═══════════════════════════════════
+// UTILS
+// ═══════════════════════════════════
+function goPage(id,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  if(btn)btn.classList.add("active");
+}
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800);}
+function chiudi(id){document.getElementById(id).classList.add("hidden");}
+function fmtData(ts){return new Date(ts).toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});}
+function todayMidnight(){const d=new Date();d.setHours(0,0,0,0);return d.getTime();}
+function isSameDay(ts1,ts2){const a=new Date(ts1),b=new Date(ts2);return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+
+['modal-check','modal-vestito','modal-lettura','modal-libro','modal-ricetta'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{if(e.target===document.getElementById(id))chiudi(id);});
+});
+
+function addXP(n,msg){
+  DB.xpTot=(DB.xpTot||0)+n;
+  markActivity();dbSave();updateBanner();
+  showToast(`+${n} XP — ${msg}`);
+}
+function removeXP(n){DB.xpTot=Math.max(0,(DB.xpTot||0)-n);dbSave();updateBanner();}
+
+function markActivity(){
+  const today=todayMidnight();
+  if(!DB.streakDays)DB.streakDays=[];
+  if(!DB.streakDays.includes(today)){DB.streakDays.push(today);if(DB.streakDays.length>60)DB.streakDays.shift();}
+}
+function getStreak(){
+  const today=todayMidnight();let s=0;
+  for(let i=0;i<60;i++){if((DB.streakDays||[]).includes(today-i*86400000))s++;else break;}
+  return s;
+}
+function updateBanner(){
+  const pts=DB.xpTot||0;const lv=getLv(pts);
+  const e=id=>document.getElementById(id);
+  if(e("home-xp"))e("home-xp").textContent=pts.toLocaleString("it-IT");
+  if(e("home-lv-emoji"))e("home-lv-emoji").textContent=lv.emoji;
+  if(e("home-lv-nome"))e("home-lv-nome").textContent=lv.nome;
+  const s=getStreak();
+  if(e("home-streak-lbl"))e("home-streak-lbl").textContent=s>1?`🔥 ${s} giorni streak`:'';
+}
+
+// ═══════════════════════════════════
+// HOME
+// ═══════════════════════════════════
+function renderHome(){
+  updateBanner();
+  const oggi=todayMidnight();
+  const days=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
+  let barHtml='';let doneCount=0;
+  for(let i=6;i>=0;i--){
+    const ts=oggi-i*86400000;const d=new Date(ts);
+    const dn=days[d.getDay()];
+    const has=DB.checkLog.some(c=>isSameDay(c.ts,ts));
+    if(has)doneCount++;
+    barHtml+=`<div class="streak-day ${i===0&&has?'today':has?'done':''}">${dn}</div>`;
+  }
+  document.getElementById("home-week-bar").innerHTML=barHtml;
+  document.getElementById("home-week-label").textContent=`${doneCount}/7 giorni con attività questa settimana`;
+  const checkOggi=DB.checkLog.find(c=>isSameDay(c.ts,oggi));
+  const oggiEl=document.getElementById("home-check-oggi");
+  if(checkOggi){
+    oggiEl.innerHTML=`<span style="color:#2d7a4f;font-weight:600;">✓ Fatto oggi</span> — ${checkOggi.items.map(i=>CHECK_ITEMS.find(c=>c.id===i)?.label||i).join(', ')}`;
+  } else {
+    oggiEl.textContent="Non ancora segnato oggi";
+  }
+}
+
+// ═══════════════════════════════════
+// CHECK GIORNALIERO
+// ═══════════════════════════════════
+function apriCheck(){
+  checkSel=new Set();
+  document.getElementById("check-note").value="";
+  renderCheckGrid();
+  document.getElementById("modal-check").classList.remove("hidden");
+}
+function renderCheckGrid(){
+  document.getElementById("check-grid").innerHTML=CHECK_ITEMS.map(item=>`
+    <button class="check-btn ${checkSel.has(item.id)?'active':''}" onclick="toggleCheck('${item.id}')">
+      ${item.label}<br><span style="font-size:10px;color:#aaa;">+${item.xp} XP</span>
+    </button>`).join("");
+}
+function toggleCheck(id){
+  if(checkSel.has(id))checkSel.delete(id);else checkSel.add(id);
+  renderCheckGrid();
+}
+function salvaCheck(){
+  if(checkSel.size===0){showToast("Seleziona almeno un'attività");return;}
+  const note=document.getElementById("check-note").value.trim();
+  const xpG=CHECK_ITEMS.filter(i=>checkSel.has(i.id)).reduce((s,i)=>s+i.xp,0);
+  const oggi=todayMidnight();
+  const esist=DB.checkLog.find(c=>isSameDay(c.ts,oggi));
+  if(esist){
+    checkSel.forEach(id=>{if(!esist.items.includes(id))esist.items.push(id);});
+    if(note)esist.note=(esist.note?esist.note+' / ':'')+note;
+  } else {
+    DB.checkLog.push({id:Date.now(),ts:Date.now(),items:[...checkSel],note});
+  }
+  dbSave();chiudi("modal-check");
+  addXP(xpG,"check giornaliero ✨");
+  renderHome();
+}
+
+// ═══════════════════════════════════
+// GUARDAROBA
+// ═══════════════════════════════════
+function renderGuardaroba(){
+  // tabs
+  document.getElementById("guarda-tabs").innerHTML=GUARDA_CATS.map(c=>
+    `<div class="guarda-tab ${guardaCat===c.id?'active':''}" onclick="setGuardaCat('${c.id}')">${c.label}</div>`
+  ).join("");
+  const el=document.getElementById("guarda-content");
+  const items=DB.vestiti.filter(v=>v.cat===guardaCat);
+  const daComprare=DB.vestiti.filter(v=>v.stato==='da_comprare').length;
+  const daButtare=DB.vestiti.filter(v=>v.stato==='da_buttare').length;
+  let html=`<button class="btn" style="margin-bottom:12px;" onclick="apriVestito()">+ Aggiungi capo</button>`;
+  if(daComprare||daButtare){
+    html+=`<div class="card" style="background:#fff8f0;border-color:#f0d8b0;margin-bottom:11px;">
+      <div class="card-title" style="color:#c05030;">Azioni pendenti (tutti i capi)</div>
+      ${daComprare?`<div style="font-size:13px;color:#e65100;margin-bottom:3px;">🛒 ${daComprare} capi da comprare</div>`:''}
+      ${daButtare?`<div style="font-size:13px;color:#c55;">🗑 ${daButtare} capi da buttare</div>`:''}
+    </div>`;
+  }
+  if(!items.length){
+    html+=`<div class="card"><div class="empty">Nessun capo in questa categoria</div></div>`;
+  } else {
+    html+=`<div class="card">`;
+    items.forEach(v=>{
+      const si=STATO_INFO[v.stato]||STATO_INFO.ok;
+      html+=`<div class="vestito-row">
+        <div style="flex:1;">
+          <div class="vestito-nome">${v.nome}</div>
+          <div class="vestito-meta">
+            <span class="tag ${si.tagCls}">${si.label}</span>
+            ${v.dettaglio?`<span class="tag tag-grey">${v.dettaglio}</span>`:''}
+          </div>
+          ${v.note?`<div style="font-size:11.5px;color:#888;margin-top:4px;">${v.note}</div>`:''}
+        </div>
+        <div style="display:flex;gap:5px;margin-left:8px;flex-shrink:0;">
+          <button class="btn-sm" onclick="apriVestito(${v.id})" style="font-size:11px;padding:4px 8px;">✏️</button>
+          <button class="btn-del" onclick="eliminaVestito(${v.id})">✕</button>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+  el.innerHTML=html;
+}
+function setGuardaCat(cat){guardaCat=cat;renderGuardaroba();}
+function apriVestito(id){
+  vestitoEditId=id||null;
+  const v=id?DB.vestiti.find(v=>v.id===id):null;
+  document.getElementById("mv-title").textContent=v?"Modifica capo":"Aggiungi capo";
+  document.getElementById("v-nome").value=v?.nome||"";
+  document.getElementById("v-cat").value=v?.cat||guardaCat;
+  document.getElementById("v-stato").value=v?.stato||"ok";
+  document.getElementById("v-dettaglio").value=v?.dettaglio||"";
+  document.getElementById("v-note").value=v?.note||"";
+  document.getElementById("modal-vestito").classList.remove("hidden");
+}
+function salvaVestito(){
+  const nome=document.getElementById("v-nome").value.trim();
+  if(!nome){showToast("Inserisci un nome");return;}
+  const obj={id:vestitoEditId||Date.now(),nome,cat:document.getElementById("v-cat").value,stato:document.getElementById("v-stato").value,dettaglio:document.getElementById("v-dettaglio").value.trim(),note:document.getElementById("v-note").value.trim(),ts:Date.now()};
+  if(vestitoEditId){
+    const idx=DB.vestiti.findIndex(v=>v.id===vestitoEditId);
+    if(idx!==-1)DB.vestiti[idx]=obj;
+  } else {
+    DB.vestiti.push(obj);
+    addXP(5,"capo aggiunto al guardaroba 👔");
+  }
+  dbSave();chiudi("modal-vestito");renderGuardaroba();
+  if(vestitoEditId)showToast("Aggiornato!");
+}
+function eliminaVestito(id){
+  if(!confirm("Eliminare questo capo?"))return;
+  DB.vestiti=DB.vestiti.filter(v=>v.id!==id);dbSave();renderGuardaroba();showToast("Eliminato");
+}
+
+// ═══════════════════════════════════
+// LETTURA
+// ═══════════════════════════════════
+function apriModalLettura(){
+  document.getElementById("let-libro").value="";
+  document.getElementById("let-minuti").value="";
+  document.getElementById("let-note").value="";
+  // suggerisci libro in corso
+  const inCorso=DB.libri.find(l=>l.stato==='in_corso');
+  if(inCorso)document.getElementById("let-libro").value=inCorso.titolo;
+  document.getElementById("modal-lettura").classList.remove("hidden");
+}
+function salvaLettura(){
+  const min=parseInt(document.getElementById("let-minuti").value)||0;
+  if(!min){showToast("Inserisci i minuti");return;}
+  const libro=document.getElementById("let-libro").value.trim();
+  DB.sessioni.push({id:Date.now(),ts:Date.now(),libro,minuti:min,note:document.getElementById("let-note").value.trim()});
+  dbSave();chiudi("modal-lettura");
+  const xp=Math.max(5,Math.round(min/5)*2);
+  addXP(xp,`${min} minuti di lettura 📖`);
+  renderLettura();
+}
+
+function apriModalLibro(id){
+  libroEditId=id||null;
+  const l=id?DB.libri.find(l=>l.id===id):null;
+  libroVotoSel=l?.voto||0;
+  document.getElementById("ml-title").textContent=l?"Modifica libro":"Aggiungi libro";
+  document.getElementById("l-titolo").value=l?.titolo||"";
+  document.getElementById("l-autore").value=l?.autore||"";
+  document.getElementById("l-stato").value=l?.stato||"in_corso";
+  document.getElementById("l-progresso").value=l?.progresso||0;
+  document.getElementById("l-prog-label").textContent=(l?.progresso||0)+"%";
+  document.getElementById("l-note").value=l?.note||"";
+  renderLibroVoto();toggleProgresso();
+  document.getElementById("modal-libro").classList.remove("hidden");
+}
+function toggleProgresso(){
+  const stato=document.getElementById("l-stato").value;
+  document.getElementById("l-progresso-box").style.display=stato==='in_corso'?'block':'none';
+  if(stato==='letto'){document.getElementById("l-progresso").value=100;document.getElementById("l-prog-label").textContent="100%";}
+}
+function aggiornaSliderLabel(){
+  document.getElementById("l-prog-label").textContent=document.getElementById("l-progresso").value+"%";
+}
+function renderLibroVoto(){
+  document.getElementById("l-voto-row").innerHTML=[1,2,3,4,5].map(v=>`
+    <button class="voto-btn ${libroVotoSel===v?'active':''}" onclick="libroVotoSel=${v};renderLibroVoto();">${v}★</button>`).join("");
+}
+function salvaLibro(){
+  const titolo=document.getElementById("l-titolo").value.trim();
+  if(!titolo){showToast("Inserisci il titolo");return;}
+  const stato=document.getElementById("l-stato").value;
+  const progresso=stato==='letto'?100:parseInt(document.getElementById("l-progresso").value)||0;
+  const obj={id:libroEditId||Date.now(),titolo,autore:document.getElementById("l-autore").value.trim(),stato,progresso,voto:libroVotoSel,note:document.getElementById("l-note").value.trim(),ts:Date.now()};
+  if(libroEditId){
+    const idx=DB.libri.findIndex(l=>l.id===libroEditId);
+    if(idx!==-1)DB.libri[idx]=obj;
+    dbSave();chiudi("modal-libro");showToast("Aggiornato!");
+  } else {
+    DB.libri.push(obj);
+    dbSave();chiudi("modal-libro");
+    if(stato==='letto')addXP(30,"libro letto! 📚");
+    else showToast("Libro salvato!");
+  }
+  renderLettura();
+}
+function eliminaLibro(id){
+  if(!confirm("Eliminare questo libro?"))return;
+  DB.libri=DB.libri.filter(l=>l.id!==id);dbSave();renderLettura();showToast("Eliminato");
+}
+
+function renderLettura(){
+  const el=document.getElementById("lettura-content");
+  const totMin=DB.sessioni.reduce((s,r)=>s+(r.minuti||0),0);
+  const h=Math.floor(totMin/60);const m=totMin%60;
+  let html=`<div class="card" style="background:#f0f4ff;border-color:#c0cce8;">
+    <div style="font-size:13px;color:#1565c0;font-weight:600;margin-bottom:4px;">📖 Totale letto</div>
+    <div style="font-size:28px;font-weight:600;color:#1565c0;">${h?h+'h ':''} ${m}min</div>
+    <div style="font-size:11px;color:#888;">${DB.sessioni.length} sessioni · ${DB.libri.filter(l=>l.stato==='letto').length} libri completati</div>
+  </div>`;
+
+  // libri in corso con barra progresso
+  const inCorso=DB.libri.filter(l=>l.stato==='in_corso');
+  if(inCorso.length){
+    html+=`<div class="card"><div class="card-title">📖 In corso</div>`;
+    inCorso.forEach(l=>{
+      const pct=l.progresso||0;
+      html+=`<div class="libro-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:600;">${l.titolo}</div>
+            ${l.autore?`<div style="font-size:11.5px;color:#888;">${l.autore}</div>`:''}
+            <div class="prog-label" style="margin-top:6px;"><span>${pct}% letto</span></div>
+            <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:#1565c0;"></div></div>
+          </div>
+          <div style="display:flex;gap:5px;margin-left:10px;flex-shrink:0;">
+            <button class="btn-sm" onclick="apriModalLibro(${l.id})" style="font-size:11px;padding:4px 8px;">✏️</button>
+            <button class="btn-del" onclick="eliminaLibro(${l.id})">✕</button>
+          </div>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+
+  // libri letti
+  const letti=DB.libri.filter(l=>l.stato==='letto');
+  if(letti.length){
+    html+=`<div class="card"><div class="card-title">✅ Letti (${letti.length})</div>`;
+    letti.forEach(l=>{
+      const stelle=l.voto?'★'.repeat(l.voto)+'☆'.repeat(5-l.voto):'';
+      html+=`<div class="libro-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:600;">${l.titolo}</div>
+            ${l.autore?`<div style="font-size:11.5px;color:#888;">${l.autore}</div>`:''}
+            ${stelle?`<div style="font-size:13px;color:#c08030;margin-top:2px;">${stelle}</div>`:''}
+            ${l.note?`<div style="font-size:11.5px;color:#555;margin-top:3px;font-style:italic;">${l.note}</div>`:''}
+          </div>
+          <div style="display:flex;gap:5px;margin-left:10px;flex-shrink:0;">
+            <button class="btn-sm" onclick="apriModalLibro(${l.id})" style="font-size:11px;padding:4px 8px;">✏️</button>
+            <button class="btn-del" onclick="eliminaLibro(${l.id})">✕</button>
+          </div>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+
+  // wishlist
+  const wish=DB.libri.filter(l=>l.stato==='wishlist');
+  if(wish.length){
+    html+=`<div class="card"><div class="card-title">💭 Voglio leggere</div>`;
+    wish.forEach(l=>{
+      html+=`<div class="libro-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><div style="font-size:14px;font-weight:500;">${l.titolo}</div>${l.autore?`<div style="font-size:11.5px;color:#888;">${l.autore}</div>`:''}</div>
+          <div style="display:flex;gap:5px;flex-shrink:0;">
+            <button class="btn-sm" onclick="apriModalLibro(${l.id})" style="font-size:11px;padding:4px 8px;">✏️</button>
+            <button class="btn-del" onclick="eliminaLibro(${l.id})">✕</button>
+          </div>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+
+  // ultime sessioni
+  if(DB.sessioni.length){
+    html+=`<div class="card"><div class="card-title">Ultime sessioni</div>`;
+    [...DB.sessioni].reverse().slice(0,8).forEach(s=>{
+      html+=`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0eb;">
+        <div><div style="font-size:13px;font-weight:500;">${s.libro||'—'}</div>${s.note?`<div style="font-size:11px;color:#888;">${s.note}</div>`:''}</div>
+        <div style="text-align:right;flex-shrink:0;margin-left:10px;">
+          <div style="font-size:13px;font-weight:600;color:#1565c0;">${s.minuti} min</div>
+          <div style="font-size:10.5px;color:#bbb;">${fmtData(s.ts)}</div>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+
+  if(!DB.libri.length&&!DB.sessioni.length){
+    html+=`<div class="card"><div class="empty">Nessun libro ancora — inizia ad aggiungerne</div></div>`;
+  }
+  el.innerHTML=html;
+}
+
+// ═══════════════════════════════════
+// CUCINA
+// ═══════════════════════════════════
+function apriModalRicetta(id){
+  ricettaEditId=id||null;
+  const r=id?DB.ricette.find(r=>r.id===id):null;
+  ricettaVotoSel=r?.voto||0;
+  ricettaRifareSel=r?.rifare??null;
+  document.getElementById("mr-title").textContent=r?"Modifica ricetta":"Ricetta provata 👨‍🍳";
+  document.getElementById("r-nome").value=r?.nome||"";
+  document.getElementById("r-diff").value=r?.diff||1;
+  document.getElementById("r-note").value=r?.note||"";
+  renderRicettaVoto();
+  aggiornaRifareUI();
+  document.getElementById("modal-ricetta").classList.remove("hidden");
+}
+function renderRicettaVoto(){
+  document.getElementById("r-voto-row").innerHTML=[1,2,3,4,5].map(v=>`
+    <button class="voto-btn ${ricettaVotoSel===v?'active':''}" onclick="ricettaVotoSel=${v};renderRicettaVoto();">${v}★</button>`).join("");
+}
+function setRifare(v){
+  ricettaRifareSel=v;aggiornaRifareUI();
+}
+function aggiornaRifareUI(){
+  const si=document.getElementById("r-rifare-si");
+  const no=document.getElementById("r-rifare-no");
+  si.style.background=ricettaRifareSel===true?'#1a1a1a':'';
+  si.style.color=ricettaRifareSel===true?'#fff':'';
+  no.style.background=ricettaRifareSel===false?'#1a1a1a':'';
+  no.style.color=ricettaRifareSel===false?'#fff':'';
+}
+function salvaRicetta(){
+  const nome=document.getElementById("r-nome").value.trim();
+  if(!nome){showToast("Inserisci il nome del piatto");return;}
+  const diff=parseInt(document.getElementById("r-diff").value)||1;
+  const obj={id:ricettaEditId||Date.now(),ts:ricettaEditId?(DB.ricette.find(r=>r.id===ricettaEditId)?.ts||Date.now()):Date.now(),nome,diff,voto:ricettaVotoSel,rifare:ricettaRifareSel,note:document.getElementById("r-note").value.trim()};
+  if(ricettaEditId){
+    const idx=DB.ricette.findIndex(r=>r.id===ricettaEditId);
+    if(idx!==-1)DB.ricette[idx]=obj;
+    dbSave();chiudi("modal-ricetta");showToast("Ricetta aggiornata!");
+  } else {
+    DB.ricette.push(obj);
+    const xp=10+(ricettaVotoSel||0)*5+[0,0,5,10,20][diff];
+    dbSave();chiudi("modal-ricetta");
+    addXP(xp,`ricetta "${nome}" provata! 👨‍🍳`);
+  }
+  renderCucina();
+}
+function eliminaRicetta(id){
+  if(!confirm("Eliminare questa ricetta?"))return;
+  DB.ricette=DB.ricette.filter(r=>r.id!==id);dbSave();renderCucina();showToast("Eliminata");
+}
+function renderCucina(){
+  const el=document.getElementById("cucina-content");
+  if(!DB.ricette.length){el.innerHTML='<div class="card"><div class="empty">Nessuna ricetta ancora — prova qualcosa di nuovo!</div></div>';return;}
+  const rifarei=DB.ricette.filter(r=>r.rifare).length;
+  let html=`<div class="stats-grid">
+    <div class="stat-box"><div class="stat-val">${DB.ricette.length}</div><div class="stat-lbl">Ricette provate</div></div>
+    <div class="stat-box"><div class="stat-val">${rifarei}</div><div class="stat-lbl">Da rifare</div></div>
+  </div><div class="card"><div class="card-title">Diario ricette</div>`;
+  [...DB.ricette].reverse().forEach(r=>{
+    const stelle=r.voto?'★'.repeat(r.voto)+'☆'.repeat(5-r.voto):'';
+    const diffLbl=['','⭐ Facile','⭐⭐ Media','⭐⭐⭐ Difficile'][r.diff]||'';
+    html+=`<div class="ricetta-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div style="flex:1;">
+          <div style="font-size:15px;font-weight:600;">${r.nome}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
+            ${diffLbl?`<span class="tag tag-grey">${diffLbl}</span>`:''}
+            ${stelle?`<span style="font-size:12px;color:#c08030;">${stelle}</span>`:''}
+            ${r.rifare!==null&&r.rifare!==undefined?`<span class="tag ${r.rifare?'tag-green':'tag-red'}">${r.rifare?'✅ Rifarei':'❌ Non rifarei'}</span>`:''}
+          </div>
+          ${r.note?`<div style="font-size:12px;color:#555;margin-top:6px;font-style:italic;">${r.note}</div>`:''}
+          <div style="font-size:10.5px;color:#bbb;margin-top:4px;">${fmtData(r.ts)}</div>
+        </div>
+        <div style="display:flex;gap:5px;margin-left:8px;flex-shrink:0;">
+          <button class="btn-sm" onclick="apriModalRicetta(${r.id})" style="font-size:11px;padding:4px 8px;">✏️</button>
+          <button class="btn-del" onclick="eliminaRicetta(${r.id})">✕</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  html+=`</div>`;
+  el.innerHTML=html;
+}
+
+// ═══════════════════════════════════
+// PROGRESSI
+// ═══════════════════════════════════
+function renderProgressi(){
+  const el=document.getElementById("prog-content");
+  const pts=DB.xpTot||0;const lv=getLv(pts);const lvIdx=LIVELLI.indexOf(lv);
+  const pct=lv.next<Infinity?Math.min(100,Math.round((pts-lv.min)/(lv.next-lv.min)*100)):100;
+  const nextLv=LIVELLI[lvIdx+1];
+  const streak=getStreak();
+  const totMin=DB.sessioni.reduce((s,r)=>s+(r.minuti||0),0);
+  const lvPreview=LIVELLI.slice(Math.max(0,lvIdx-1),Math.min(LIVELLI.length,lvIdx+4)).map(l=>{
+    const iC=l===lv,iP=LIVELLI.indexOf(l)<lvIdx;
+    return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0eb;opacity:${iP?.5:1}">
+      <span style="font-size:18px;width:26px;text-align:center;">${l.emoji}</span>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:${iC?"600":"400"};color:${iC?"#1a1a1a":"#666"};">${l.nome}${iC?' <span style="font-size:10px;background:#1a1a1a;color:#fff;padding:1px 6px;border-radius:10px;vertical-align:middle;margin-left:4px;">ora</span>':""}</div><div style="font-size:11px;color:#bbb;">${l.min.toLocaleString("it-IT")} XP</div></div>
+    </div>`;
+  }).join("");
+  const oggi=todayMidnight();
+  const days=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
+  const weekBar=Array.from({length:7},(_,i)=>{
+    const ts=oggi-(6-i)*86400000;const d=new Date(ts);
+    const dn=days[d.getDay()];const has=(DB.streakDays||[]).includes(ts);const isToday=i===6;
+    return`<div class="streak-day ${isToday&&has?'today':has?'done':''}">${dn}</div>`;
+  }).join("");
+  el.innerHTML=`
+    <div class="lv-card" style="background:${lv.color};">
+      <div class="lv-emoji">${lv.emoji}</div>
+      <div class="lv-nome">${lv.nome}</div>
+      <div class="lv-pts">${pts.toLocaleString("it-IT")}</div>
+      <div class="lv-sub">XP totali</div>
+      ${nextLv?`<div class="lv-next">${pct}% verso "${nextLv.nome}" ${nextLv.emoji} · mancano ${(lv.next-pts).toLocaleString("it-IT")} XP</div>
+      <div class="lv-bar-bg" style="background:rgba(0,0,0,.25);"><div class="lv-bar-fill" style="width:${pct}%;"></div></div>`:`<div class="lv-next">Il massimo di te stesso 👑</div>`}
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val">${DB.checkLog.length}</div><div class="stat-lbl">Giorni con check</div></div>
+      <div class="stat-box"><div class="stat-val">${streak}</div><div class="stat-lbl">Streak 🔥</div></div>
+      <div class="stat-box"><div class="stat-val">${Math.round(totMin/60*10)/10}h</div><div class="stat-lbl">Ore lettura</div></div>
+      <div class="stat-box"><div class="stat-val">${DB.libri.filter(l=>l.stato==='letto').length}</div><div class="stat-lbl">Libri letti</div></div>
+      <div class="stat-box"><div class="stat-val">${DB.ricette.length}</div><div class="stat-lbl">Ricette provate</div></div>
+      <div class="stat-box"><div class="stat-val">${DB.vestiti.filter(v=>v.stato==='ok').length}</div><div class="stat-lbl">Capi ok</div></div>
+    </div>
+    <div class="card"><div class="card-title">Attività questa settimana</div><div class="streak-bar">${weekBar}</div></div>
+    <div class="card"><div class="card-title">Percorso livelli</div>${lvPreview}</div>
+    <div class="card"><div class="card-title">Guida XP</div>
+      <div style="font-size:13px;color:#666;line-height:1.9;">
+        <div>✨ Check giornaliero → 5–10 XP per attività</div>
+        <div>📖 Lettura → ~2 XP ogni 5 minuti</div>
+        <div>📚 Libro letto → +30 XP</div>
+        <div>👨‍🍳 Ricetta provata → 10–35 XP (difficoltà + voto)</div>
+        <div>👔 Capo guardaroba aggiunto → +5 XP</div>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+renderHome();
+updateBanner();
+renderLibroVoto();
+renderRicettaVoto();
+</script>
+</body>
+</html>

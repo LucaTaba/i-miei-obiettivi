@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Studio XP">
+<title>Studio XP</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh;padding-bottom:5.5rem;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e8e8e4;display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);}
+.nav-btn{flex:1;padding:11px 2px 9px;background:none;border:none;font-family:inherit;font-size:9.5px;color:#bbb;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;-webkit-tap-highlight-color:transparent;letter-spacing:.01em;}
+.nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.nav-btn.active{color:#1a1a1a;}
+.page{display:none;max-width:480px;margin:0 auto;padding:1.4rem 1.2rem 2rem;}
+.page.active{display:block;}
+h1{font-size:20px;font-weight:600;margin-bottom:1.1rem;}
+.card{background:#fff;border-radius:14px;padding:15px;margin-bottom:11px;border:1px solid #e8e8e4;}
+.card-title{font-size:10.5px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.055em;margin-bottom:11px;}
+input,textarea,select{width:100%;font-size:15px;padding:10px 12px;border:1px solid #e0e0e0;border-radius:10px;background:#fff;color:#1a1a1a;font-family:inherit;-webkit-appearance:none;margin-bottom:8px;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#999;}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+label{display:block;font-size:10.5px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.055em;margin-bottom:5px;}
+.btn{padding:13px;background:#1a1a1a;color:#fff;border:none;border-radius:11px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;width:100%;-webkit-tap-highlight-color:transparent;}
+.btn:active{opacity:.75;}
+.btn-green{background:#1e7a45;}
+.btn-sm{padding:6px 12px;background:none;border:1px solid #e0e0e0;border-radius:8px;font-size:12.5px;color:#888;cursor:pointer;font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
+.btn-sm:active{background:#f5f5f0;}
+.btn-del{padding:4px 9px;background:none;border:1px solid #fcc;border-radius:7px;font-size:11.5px;color:#c55;cursor:pointer;font-family:inherit;}
+.btn-back{display:flex;align-items:center;gap:5px;background:none;border:none;font-size:14px;color:#888;cursor:pointer;font-family:inherit;margin-bottom:.9rem;padding:0;-webkit-tap-highlight-color:transparent;}
+.score-banner{border-radius:14px;padding:15px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+.score-banner.dark{background:#1a1a1a;color:#fff;}
+.score-main{font-size:28px;font-weight:600;letter-spacing:-1px;line-height:1;}
+.score-label{font-size:11px;opacity:.6;margin-top:2px;}
+.score-right{text-align:right;}
+.score-total{font-size:16px;font-weight:600;}
+.score-total-label{font-size:11px;opacity:.6;margin-top:2px;}
+.decay-alert{background:#fff3cd;border:1px solid #ffc107;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13px;color:#856404;}
+.decay-alert strong{color:#664d03;}
+.diff-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;}
+.d1{background:#e8f5e9;color:#2e7d32;}.d2{background:#e3f2fd;color:#1565c0;}
+.d3{background:#fff3e0;color:#e65100;}.d4{background:#fce4ec;color:#c62828;}.d5{background:#f3e5f5;color:#6a1b9a;}
+.filtro-scroll{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:13px;scrollbar-width:none;}
+.filtro-scroll::-webkit-scrollbar{display:none;}
+.filtro-chip{flex-shrink:0;padding:7px 14px;border-radius:20px;border:1.5px solid #e0e0e0;background:#fff;font-size:12.5px;font-weight:500;color:#888;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;}
+.filtro-chip.active{background:#1a1a1a;border-color:#1a1a1a;color:#fff;}
+.materia-tab{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none;}
+.materia-tab::-webkit-scrollbar{display:none;}
+.mat-chip{flex-shrink:0;padding:9px 16px;border-radius:22px;border:2px solid #e0e0e0;background:#fff;font-size:13px;font-weight:600;color:#888;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;transition:all .15s;}
+.mat-chip.active{border-color:#1a1a1a;color:#1a1a1a;background:#fff;}
+.item-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f0f0eb;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.item-row:last-child{border-bottom:none;}
+.item-info{flex:1;}
+.item-nome{font-size:14px;font-weight:500;}
+.item-sub{font-size:11.5px;color:#bbb;margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.item-right{display:flex;align-items:center;gap:8px;}
+.item-pct{font-size:12.5px;font-weight:600;color:#888;min-width:34px;text-align:right;}
+.pdf-check-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #f0f0eb;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.pdf-check-row:last-child{border-bottom:none;}
+.pdf-check-info{flex:1;padding-right:10px;}
+.pdf-check-nome{font-size:14px;font-weight:500;}
+.pdf-check-sub{font-size:11px;color:#bbb;margin-top:2px;}
+.pdf-check-xp{font-size:12px;color:#1e7a45;font-weight:600;margin-top:2px;}
+.chk{width:28px;height:28px;border-radius:8px;border:1.5px solid #ddd;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.chk.on{background:#1a1a1a;border-color:#1a1a1a;}
+.chk.on svg{display:block;}
+.chk svg{display:none;width:13px;height:13px;stroke:#fff;stroke-width:2.5;fill:none;}
+.prog-bar{height:5px;background:#f0f0eb;border-radius:3px;overflow:hidden;margin:5px 0;}
+.prog-fill{height:100%;background:#1a1a1a;border-radius:3px;transition:width .35s;}
+.prog-fill.green{background:#1e7a45;}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;color:#888;margin-bottom:3px;}
+.slide-tracker{background:#f9f9f7;border-radius:12px;padding:14px;margin-bottom:10px;}
+.slide-tracker-nums{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0;}
+.slide-big{font-size:48px;font-weight:700;letter-spacing:-2px;line-height:1;color:#1a1a1a;font-variant-numeric:tabular-nums;min-width:80px;text-align:center;}
+.slide-sep{font-size:22px;color:#ccc;font-weight:300;}
+.slide-tot{font-size:22px;font-weight:600;color:#bbb;cursor:pointer;border-bottom:1.5px dashed #ddd;}
+.slide-stepper{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;}
+.step-btn{padding:9px 0;border:1.5px solid #e0e0e0;border-radius:10px;background:#fff;font-size:14px;font-weight:600;color:#1a1a1a;cursor:pointer;min-width:58px;text-align:center;-webkit-tap-highlight-color:transparent;transition:background .1s;}
+.step-btn:active{background:#f0f0eb;}
+.step-btn.neg{color:#c55;border-color:#fcc;}
+.step-btn.pos-big{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
+.step-btn.pos-big:active{opacity:.8;}
+.section-hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;border-bottom:1px solid #e8e8e4;}
+.section-hdr-nome{font-size:15px;font-weight:600;}
+.section-hdr-sub{font-size:11px;color:#bbb;margin-top:2px;}
+.section-hdr-right{display:flex;align-items:center;gap:8px;}
+.section-arrow{font-size:14px;color:#bbb;transition:transform .2s;}
+.section-arrow.open{transform:rotate(90deg);}
+.section-body{overflow:hidden;transition:max-height .3s ease;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px;}
+.stat-box{background:#f5f5f0;border-radius:10px;padding:11px;}
+.stat-val{font-size:21px;font-weight:600;}
+.stat-lbl{font-size:10.5px;color:#888;margin-top:2px;}
+.lv-card{border-radius:14px;padding:18px 20px;margin-bottom:12px;color:#fff;}
+.lv-emoji{font-size:28px;margin-bottom:5px;}
+.lv-nome{font-size:14px;font-weight:600;opacity:.85;margin-bottom:3px;}
+.lv-pts{font-size:36px;font-weight:600;letter-spacing:-1.5px;line-height:1;}
+.lv-sub{font-size:12px;opacity:.6;margin:5px 0 13px;}
+.lv-bar-bg{height:6px;border-radius:3px;overflow:hidden;}
+.lv-bar-fill{height:100%;border-radius:3px;background:rgba(255,255,255,.8);}
+.lv-next{font-size:11px;opacity:.6;margin-bottom:4px;}
+.tesi-cap{background:#fff;border-radius:12px;padding:13px 14px;margin-bottom:9px;border:1px solid #e8e8e4;}
+.tesi-cap-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.tesi-cap-nome{font-size:14px;font-weight:600;flex:1;padding-right:8px;}
+.tesi-cap-pts{font-size:12px;color:#888;}
+.tesi-milestone{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #f5f5f0;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.tesi-milestone:last-child{border-bottom:none;}
+.tesi-milestone-nome{flex:1;font-size:13px;}
+.tesi-milestone-done{text-decoration:line-through;color:#bbb;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:flex-end;}
+.modal-bg.hidden{display:none;}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:22px 18px calc(28px + env(safe-area-inset-bottom));width:100%;max-height:88vh;overflow-y:auto;}
+.modal h2{font-size:16px;font-weight:600;margin-bottom:14px;}
+.modal-close{float:right;background:none;border:none;font-size:24px;color:#bbb;cursor:pointer;margin-top:-4px;line-height:1;}
+.timer-big{font-size:52px;font-weight:600;text-align:center;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:16px 0 6px;}
+.timer-big.running{color:#1e7a45;}
+.timer-target{font-size:12px;color:#bbb;text-align:center;margin-bottom:18px;}
+.tag-green{display:inline-block;background:#1e7a45;color:#fff;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:14px;margin-left:4px;}
+.tag-amber{display:inline-block;background:#b07d10;color:#fff;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:14px;margin-left:4px;}
+.streak-bar{display:flex;gap:4px;margin:8px 0;}
+.streak-day{flex:1;height:28px;border-radius:5px;background:#f0f0eb;display:flex;align-items:center;justify-content:center;font-size:9px;color:#bbb;font-weight:600;}
+.streak-day.done{background:#1a1a1a;color:#fff;}
+.streak-day.today{background:#1e7a45;color:#fff;}
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(4px);background:#1a1a1a;color:#fff;padding:9px 20px;border-radius:20px;font-size:13.5px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:500;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.empty{text-align:center;font-size:13px;color:#bbb;padding:1.8rem 0;}
+.divider{border:none;border-top:1px solid #f0f0eb;margin:.8rem 0;}
+</style>
+</head>
+<body>
+
+<!-- TIMER MODAL -->
+<div class="modal-bg hidden" id="modal-timer">
+  <div class="modal">
+    <button class="modal-close" onclick="closeTimerModal()">×</button>
+    <h2 id="mt-nome">Esercizio</h2>
+    <div class="timer-big" id="mt-display">00:00</div>
+    <div class="timer-target" id="mt-target"></div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button class="btn" style="flex:1;" id="mt-toggle-btn" onclick="timerToggle()">▶ Avvia</button>
+      <button class="btn-sm" onclick="timerReset()" style="padding:13px 16px;">↺</button>
+    </div>
+    <button class="btn btn-green" onclick="segnaTimerDone()">✓ Completato — segna XP</button>
+    <div style="font-size:11.5px;color:#888;text-align:center;margin-top:9px;" id="mt-xp-preview"></div>
+  </div>
+</div>
+
+<!-- ORE TESI MODAL -->
+<div class="modal-bg hidden" id="modal-ore">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('modal-ore').classList.add('hidden')">×</button>
+    <h2>Aggiungi ore di lavoro — Tesi</h2>
+    <label>Ore lavorate oggi</label>
+    <input type="number" id="ore-input" placeholder="1.5" step="0.5" min="0.5" max="12" style="font-size:22px;text-align:center;font-weight:600;margin-bottom:14px;">
+    <label>Note (opzionale)</label>
+    <textarea id="ore-note" rows="2" placeholder="Cosa hai fatto..."></textarea>
+    <button class="btn btn-green" onclick="salvaOreTesi()">Salva sessione tesi</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <h1>Studio XP 🎓</h1>
+  <div class="score-banner dark" id="home-banner">
+    <div>
+      <div class="score-main" id="home-xp-tot">0</div>
+      <div class="score-label">XP totali</div>
+    </div>
+    <div class="score-right">
+      <div id="home-lv-badge" style="font-size:22px;"></div>
+      <div class="score-total" id="home-lv-nome" style="font-size:13px;"></div>
+      <div class="score-total-label" id="home-streak"></div>
+    </div>
+  </div>
+  <div class="decay-alert" id="decay-alert" style="display:none;"></div>
+  <div class="materia-tab" id="materia-tabs"></div>
+  <div id="home-content"></div>
+</div>
+
+<!-- ELETTRONICA -->
+<div class="page" id="page-elett">
+  <button class="btn-back" onclick="goHome()"><svg width="16" height="16" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Studio XP</button>
+  <h1>⚡ Elettronica</h1>
+  <div class="score-banner dark">
+    <div><div class="score-main" id="elett-xp-sess">0</div><div class="score-label">XP sessione</div></div>
+    <div class="score-right"><div class="score-total" id="elett-xp-tot">0</div><div class="score-total-label">XP materia</div></div>
+  </div>
+  <div class="filtro-scroll" id="filtro-elett">
+    <div class="filtro-chip active" onclick="setFiltroElett('tutto',this)">Tutto</div>
+    <div class="filtro-chip" onclick="setFiltroElett('in_corso',this)">In corso</div>
+    <div class="filtro-chip" onclick="setFiltroElett('completato',this)">✅ Completati</div>
+    <div class="filtro-chip" onclick="setFiltroElett('da_fare',this)">Da fare</div>
+  </div>
+  <div class="card"><div id="elett-lista"></div></div>
+</div>
+
+<!-- ELETT CAPITOLO -->
+<div class="page" id="page-elett-cap">
+  <button class="btn-back" onclick="goPage('elett',null);renderElettLista();"><svg width="16" height="16" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Elettronica</button>
+  <h1 id="ec-title" style="font-size:17px;"></h1>
+  <div id="ec-sub" style="font-size:12px;color:#888;margin-bottom:14px;margin-top:2px;"></div>
+  <div class="card"><div class="card-title">📄 PDF delle slide</div><div id="ec-pdf-area"></div></div>
+  <div class="card"><div class="card-title">🎯 Slide studiate</div><div id="ec-slide-tracker"></div></div>
+</div>
+
+<!-- CONTROLLI -->
+<div class="page" id="page-ctrl">
+  <button class="btn-back" onclick="goHome()"><svg width="16" height="16" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Studio XP</button>
+  <h1>🎛 Controlli Automatici</h1>
+  <div class="score-banner dark">
+    <div><div class="score-main" id="ctrl-xp-sess">0</div><div class="score-label">XP sessione</div></div>
+    <div class="score-right"><div class="score-total" id="ctrl-xp-tot">0</div><div class="score-total-label">XP materia</div></div>
+  </div>
+  <div id="ctrl-content"></div>
+  <button class="btn btn-green" style="margin-top:4px;" onclick="addCtrlSezione()">+ Aggiungi sezione futura</button>
+</div>
+
+<!-- CTRL ESERCIZI -->
+<div class="page" id="page-ctrl-es">
+  <button class="btn-back" onclick="goPage('ctrl',null);renderCtrl();"><svg width="16" height="16" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Controlli</button>
+  <h1 id="ces-title" style="font-size:17px;margin-bottom:4px;"></h1>
+  <div id="ces-sub" style="font-size:12px;color:#888;margin-bottom:14px;"></div>
+  <div class="card"><div class="card-title">📄 PDF teoria + esempi</div><div id="ces-pdf-area"></div></div>
+  <div class="card">
+    <div class="card-title">🏋️ Esercizi collegati</div>
+    <div id="ces-es-lista"></div>
+    <button class="btn btn-green" style="margin-top:10px;" onclick="apriTimer(currentCtrlEsId,'ctrl')">▶ Avvia sessione con timer</button>
+  </div>
+</div>
+
+<!-- RETI -->
+<div class="page" id="page-reti">
+  <button class="btn-back" onclick="goHome()"><svg width="16" height="16" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Studio XP</button>
+  <h1>🌐 Reti di Calcolatori</h1>
+  <div class="score-banner dark">
+    <div><div class="score-main" id="reti-xp-sess">0</div><div class="score-label">XP sessione</div></div>
+    <div class="score-right"><div class="score-total" id="reti-xp-tot">0</div><div class="score-total-label">XP materia</div></div>
+  </div>
+  <div id="reti-content"></div>
+</div>
+
+<!-- RETI LEZIONE -->
+<div class="page" id="page-reti-lez">
+  <button class="btn-back" onclick="goPage('reti',null);renderReti();"><svg width="16" height="16" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Reti</button>
+  <h1 id="rl-title" style="font-size:17px;"></h1>
+  <div id="rl-sub" style="font-size:12px;color:#888;margin-bottom:14px;margin-top:2px;"></div>
+  <div class="card"><div class="card-title">📄 PDF lezione</div><div id="rl-pdf-area"></div></div>
+  <div class="card"><div class="card-title">🎯 Slide studiate</div><div id="rl-slide-tracker"></div></div>
+</div>
+
+<!-- TESI -->
+<div class="page" id="page-tesi">
+  <button class="btn-back" onclick="goHome()"><svg width="16" height="16" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Studio XP</button>
+  <h1>📝 Tesi — Crittografia Omomorfica</h1>
+  <div class="score-banner" style="background:#5c2d91;color:#fff;">
+    <div><div class="score-main" id="tesi-ore-tot">0h</div><div class="score-label">Ore totali</div></div>
+    <div class="score-right"><div class="score-total" id="tesi-xp-tot">0</div><div class="score-total-label">XP tesi</div></div>
+  </div>
+  <button class="btn" style="background:#5c2d91;margin-bottom:12px;" onclick="document.getElementById('modal-ore').classList.remove('hidden')">+ Registra sessione di lavoro</button>
+  <div id="tesi-content"></div>
+</div>
+
+<!-- PROGRESSI -->
+<div class="page" id="page-prog">
+  <h1>Progressi</h1>
+  <div id="prog-content"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" id="nav-home" onclick="goHome()">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+  </button>
+  <button class="nav-btn" id="nav-elett" onclick="goPage('elett',this);renderElettLista();">
+    <svg viewBox="0 0 24 24"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Elettronica
+  </button>
+  <button class="nav-btn" id="nav-ctrl" onclick="goPage('ctrl',this);renderCtrl();">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Controlli
+  </button>
+  <button class="nav-btn" id="nav-reti" onclick="goPage('reti',this);renderReti();">
+    <svg viewBox="0 0 24 24"><rect x="2" y="2" width="6" height="6"/><rect x="16" y="2" width="6" height="6"/><rect x="9" y="16" width="6" height="6"/><path d="M5 8v4c0 1.1.9 2 2 2h10a2 2 0 0 0 2-2V8"/><line x1="12" y1="8" x2="12" y2="16"/></svg>Reti
+  </button>
+  <button class="nav-btn" id="nav-tesi" onclick="goPage('tesi',this);renderTesi();">
+    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Tesi
+  </button>
+  <button class="nav-btn" id="nav-prog" onclick="goPage('prog',this);renderProgressi();">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Progressi
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ELETT_CAPS = [
+  {id:'e1', nome:"Introduzione all'elettronica",           slide:0, diff:1},
+  {id:'e2', nome:"Reti elettriche e regime transitorio",   slide:0, diff:2},
+  {id:'e3', nome:"Semiconduttori",                         slide:0, diff:3},
+  {id:'e4', nome:"Diodo",                                  slide:0, diff:3},
+  {id:'e5', nome:"Il Transistor MOSFET",                   slide:0, diff:4},
+  {id:'e6', nome:"Circuiti con MOSFET",                    slide:0, diff:4},
+  {id:'e7', nome:"Segnali e circuiti digitali",            slide:0, diff:3},
+  {id:'e8', nome:"Invertitore CMOS",                       slide:0, diff:4},
+  {id:'e9', nome:"Logica Statica Complementare",           slide:0, diff:4},
+  {id:'e10',nome:"Pass-transistor e porte di trasmissione",slide:0, diff:4},
+  {id:'e11',nome:"Tecnologie di fabbricazione e layout",   slide:0, diff:3},
+  {id:'e12',nome:"Blocchi logico-aritmetici",              slide:0, diff:4},
+  {id:'e13',nome:"Ottimizzazione del sommatore",           slide:0, diff:5},
+  {id:'e14',nome:"Latch e FF",                             slide:0, diff:4},
+  {id:'e15',nome:"Circuiti Sequenziali",                   slide:0, diff:5},
+  {id:'e16',nome:"Generazione e distribuzione del clock",  slide:0, diff:4},
+  {id:'e17',nome:"Memorie a semiconduttore",               slide:0, diff:5},
+  {id:'e18',nome:"Scaling e Consumo",                      slide:0, diff:3},
+  {id:'e19',nome:"Circuiti Logici Programmabili",          slide:0, diff:4},
+  {id:'e20',nome:"Circuiti ASIC",                          slide:0, diff:4},
+];
+
+let CTRL_SEZIONI = [
+  {id:'cs1', nome:"Modellistica", pdf:[
+    {id:'cs1p0', nome:"0 Kickoff draft",                     diff:1, stimaMin:10},
+    {id:'cs1p1', nome:"1 Esempi Serbatoio TC CPU TD",        diff:2, stimaMin:15},
+    {id:'cs1p2', nome:"2 ModelliTrasfRisorse TC",            diff:3, stimaMin:20},
+    {id:'cs1p3', nome:"3 ModelliTrasfRisorse TD",            diff:3, stimaMin:20},
+    {id:'cs1p4', nome:"4 ModelliInfluenza TC TD",            diff:3, stimaMin:20},
+    {id:'cs1p5', nome:"5 ModelliFisici TC",                  diff:3, stimaMin:25},
+    {id:'cs1p6', nome:"6 SistemiDinamiciNonlineari TC TD",   diff:4, stimaMin:30},
+  ]},
+  {id:'cs2', nome:"Analisi dei sistemi", pdf:[
+    {id:'cs2p1', nome:"1 Sistemi LTI a tempo continuo",      diff:3, stimaMin:25},
+    {id:'cs2p2', nome:"2 Sistemi LTI a tempo continuo",      diff:3, stimaMin:25},
+    {id:'cs2p3', nome:"3 Sistemi LTI a tempo continuo",      diff:3, stimaMin:25},
+    {id:'cs2p4', nome:"4 Sistemi LTI a tempo continuo",      diff:4, stimaMin:30},
+    {id:'cs2p5', nome:"5 Sistemi LTI a tempo continuo",      diff:4, stimaMin:30},
+    {id:'cs2p6', nome:"6 Sistemi LTI a tempo continuo",      diff:4, stimaMin:35},
+  ]},
+];
+
+const RETI_MULTI = Array.from({length:12},(_,i)=>({id:`rm${i+1}`,nome:`Lezione ${i+1} — Multimedia`,slide:0,diff:2}));
+const RETI_C_ESERCIZI = [
+  {id:'rc1',nome:"Fondamenti C — puntatori e array",       diff:2,stimaMin:20},
+  {id:'rc2',nome:"Strutture dati e liste",                  diff:3,stimaMin:30},
+  {id:'rc3',nome:"Socket e programmazione di rete",         diff:4,stimaMin:40},
+  {id:'rc4',nome:"Protocolli applicativi (HTTP, DNS...)",   diff:3,stimaMin:35},
+  {id:'rc5',nome:"Progetto finale C",                       diff:5,stimaMin:60},
+];
+
+// ── TESI aggiornata con nuovo indice completo ──
+const TESI_CAPS = [
+  {id:'t1', nome:"1. Introduzione alla Crittografia: Concetti Base", milestones:[
+    {id:'t1m1', nome:"1.1 Definizione e obiettivi della crittografia"},
+    {id:'t1m2', nome:"1.2 Principi fondamentali"},
+    {id:'t1m3', nome:"1.3 Minacce e modelli di attacco"},
+  ]},
+  {id:'t2', nome:"2. Tipologie di Crittografia Standard", milestones:[
+    {id:'t2m1', nome:"2.1 Crittografia Simmetrica — funzionamento e proprietà"},
+    {id:'t2m2', nome:"2.1.2 Algoritmi rappresentativi: AES"},
+    {id:'t2m3', nome:"2.2 Crittografia Asimmetrica — funzionamento e proprietà"},
+    {id:'t2m4', nome:"2.2.2 Algoritmi rappresentativi: RSA"},
+    {id:'t2m5', nome:"2.3 Funzioni di Hash e MAC — ruolo nella sicurezza"},
+    {id:'t2m6', nome:"2.3.2 Esempio: SHA256"},
+  ]},
+  {id:'t3', nome:"3. Esempi di Applicazione nella Vita Reale", milestones:[
+    {id:'t3m1', nome:"3.1 Comunicazioni sicure: TLS/SSL, HTTPS"},
+    {id:'t3m2', nome:"3.2 Archiviazione cifrata: full disk, database encryption"},
+    {id:'t3m3', nome:"3.3 Firma digitale e certificati"},
+    {id:'t3m4', nome:"3.4 Casi d'uso emergenti: cloud, IoT, sanità digitale"},
+  ]},
+  {id:'t4', nome:"4. Elaborazione Sicura nel Cloud: Confidential Computing", milestones:[
+    {id:'t4m1', nome:"4.1 Limiti della crittografia tradizionale"},
+    {id:'t4m2', nome:"4.2 Principi del Confidential Computing e TEE"},
+    {id:'t4m3', nome:"4.3 Intel SGX"},
+    {id:'t4m4', nome:"4.3 AMD SEV-SNP"},
+    {id:'t4m5', nome:"4.3 AWS Nitro Enclaves"},
+    {id:'t4m6', nome:"4.3 Arm TrustZone"},
+  ]},
+  {id:'t5', nome:"5. Privacy-Preserving Computation nei Sistemi Distribuiti", milestones:[
+    {id:'t5m1', nome:"5.1 Definizione, obiettivi e trade-off"},
+    {id:'t5m2', nome:"5.2 Modelli di minaccia: honest-but-curious vs malicious"},
+    {id:'t5m3', nome:"5.2 Data leakage e inference attacks"},
+    {id:'t5m4', nome:"5.3.1 Secure Multi-Party Computation (MPC)"},
+    {id:'t5m5', nome:"5.3.2 Differential Privacy"},
+    {id:'t5m6', nome:"5.3.3 Federated Learning"},
+    {id:'t5m7', nome:"5.3.4 Trusted Execution Environments (TEE)"},
+    {id:'t5m8', nome:"5.4 Limiti crittografia tradiz. + intro computazione su cifrati"},
+    {id:'t5m9', nome:"5.5 Inquadramento FHE: motivazioni e confronto con MPC/TEE"},
+  ]},
+  {id:'t6', nome:"6. Crittografia Omomorfica: Fondamenti", milestones:[
+    {id:'t6m1', nome:"6.1 Definizione e classificazione (PHE, SHE/LHE, FHE)"},
+    {id:'t6m2', nome:"6.2.1 Paillier (omomorfismo additivo)"},
+    {id:'t6m3', nome:"6.2.2 Schemi leveled: BFV (interi), CKKS (approssimati)"},
+    {id:'t6m4', nome:"6.2.3 Cenni al bootstrap e alla FHE"},
+  ]},
+  {id:'t7', nome:"7. Analisi Comparativa Librerie Open Source per HE", milestones:[
+    {id:'t7m1', nome:"7.1 Criteri di confronto (linguaggi, schemi, maturità)"},
+    {id:'t7m2', nome:"7.2 Microsoft SEAL"},
+    {id:'t7m3', nome:"7.3 OpenFHE (ex PALISADE)"},
+    {id:'t7m4', nome:"7.4 Concrete (Zama)"},
+    {id:'t7m5', nome:"7.5 TenSEAL"},
+    {id:'t7m6', nome:"7.6 Tabella riassuntiva"},
+  ]},
+  {id:'t8', nome:"8. Implementazione Sperimentale", milestones:[
+    {id:'t8m1', nome:"8.1 Paillier toy Python — struttura codice e funzioni"},
+    {id:'t8m2', nome:"8.1.2 Esempio di esecuzione con valori numerici"},
+    {id:'t8m3', nome:"8.2.1 TenSEAL — configurazione e cifratura dati"},
+    {id:'t8m4', nome:"8.2.2 Operazioni aritmetiche su cifrati (somma, media)"},
+    {id:'t8m5', nome:"8.2.3 Misura dei tempi di esecuzione"},
+    {id:'t8m6', nome:"8.3 Sintesi dei risultati sperimentali"},
+  ]},
+  {id:'t9', nome:"9. Conclusioni", milestones:[
+    {id:'t9m1', nome:"9.1 Sintesi dei risultati"},
+    {id:'t9m2', nome:"9.2 Limitazioni attuali: accelerazione hardware"},
+    {id:'t9m3', nome:"9.2 Prospettive: standardizzazione"},
+    {id:'t9m4', nome:"9.2 Prospettive: ibridazione TEE–FHE"},
+  ]},
+];
+
+const LIVELLI = [
+  {min:0,      next:3000,    nome:"Novizio",       emoji:"🌱", color:"#5a8a6a"},
+  {min:3000,    next:7500,    nome:"Studente",      emoji:"📖", color:"#6a7a8a"},
+  {min:7500,    next:12000,   nome:"Preparato",     emoji:"🔬", color:"#4a7ab0"},
+  {min:12000,   next:16000,   nome:"Esperto",       emoji:"⚡", color:"#7a5a9a"},
+  {min:16000,   next:20000,   nome:"Ingegnere",     emoji:"🔌", color:"#c08030"},
+  {min:20000,   next:24000,  nome:"Specialista",   emoji:"🏅", color:"#c05030"},
+  {min:24000,  next:28000,  nome:"Maestro",       emoji:"🎯", color:"#305090"},
+  {min:28000,  next:32000,  nome:"Gran Maestro",  emoji:"💎", color:"#8a3060"},
+  {min:32000,  next:35000,  nome:"Professore",    emoji:"🏆", color:"#208080"},
+  {min:35000,  next:40000,  nome:"Ricercatore",   emoji:"🌟", color:"#7030a0"},
+  {min:40000,  next:Infinity,nome:"Genio",        emoji:"🧠", color:"#1a1a1a"},
+];
+function getLv(pts){return LIVELLI.slice().reverse().find(l=>pts>=l.min)||LIVELLI[0];}
+
+let DB = {
+  xpTot:0, lastStudyTs:null, streak:0, streakDays:[],
+  elett:{}, ctrl:{}, ctrlSezioniExtra:[],
+  retiMulti:{}, retiC:{}, retiTeoriaPages:0, retiTeoriaSlide:0,
+  tesiMilestones:{}, tesiOre:0, tesiSessOre:[],
+};
+
+function dbLoad(){const r=localStorage.getItem("studio_xp_v1");if(r)try{DB=JSON.parse(r);}catch(e){}}
+function dbSave(){localStorage.setItem("studio_xp_v1",JSON.stringify(DB));}
+dbLoad();
+
+function xpSlide(diff){return 2*diff;}
+function xpPdfCtrl(diff,min){return Math.round(8*diff*Math.sqrt(min/5));}
+function xpEsDone(diff,min){return Math.round(12*diff*Math.sqrt(min/5));}
+function xpMilestone(){return 30;}
+function xpOreTesi(ore){return Math.round(ore*40);}
+function xpTeoriaPage(){return 15;}
+
+function checkDecay(){
+  if(!DB.lastStudyTs) return;
+  const days=Math.floor((Date.now()-DB.lastStudyTs)/86400000);
+  const alert=document.getElementById("decay-alert");
+  if(days>=3){
+    const loss=Math.min(Math.round(DB.xpTot*0.01*(days-2)),500);
+    const today=todayMidnight();
+    if(DB._lastDecayDay!==today){
+      DB._lastDecayDay=today;
+      DB.xpTot=Math.max(0,DB.xpTot-loss);
+      dbSave();
+      showToast(`⚠️ Inattivo da ${days} giorni: -${loss} XP decay!`);
+    }
+    alert.style.display="block";
+    alert.innerHTML=`⚠️ <strong>Sei inattivo da ${days} giorni!</strong> Stai perdendo XP (−${loss} XP/giorno). Studia qualcosa ora!`;
+  } else {
+    alert.style.display="none";
+  }
+}
+
+function todayMidnight(){const d=new Date();d.setHours(0,0,0,0);return d.getTime();}
+
+function markActivity(){
+  const today=todayMidnight();
+  DB.lastStudyTs=Date.now();
+  if(!DB.streakDays) DB.streakDays=[];
+  if(!DB.streakDays.includes(today)){DB.streakDays.push(today);if(DB.streakDays.length>30)DB.streakDays.shift();}
+  let streak=0;
+  for(let i=0;i<30;i++){if(DB.streakDays.includes(today-i*86400000))streak++;else break;}
+  DB.streak=streak;dbSave();
+}
+
+let sessXP=0;
+function addXP(n,msg){sessXP+=n;DB.xpTot=(DB.xpTot||0)+n;markActivity();dbSave();updateAllBanners();showToast(`+${n} XP — ${msg}`);}
+function removeXP(n){sessXP=Math.max(0,sessXP-n);DB.xpTot=Math.max(0,(DB.xpTot||0)-n);dbSave();updateAllBanners();}
+
+function updateAllBanners(){
+  const tot=DB.xpTot||0;const lv=getLv(tot);
+  el("home-xp-tot").textContent=tot.toLocaleString("it-IT");
+  el("home-lv-badge").textContent=lv.emoji;
+  el("home-lv-nome").textContent=lv.nome;
+  const s=DB.streak||0;el("home-streak").textContent=s>1?`🔥 ${s} giorni streak`:``;
+  if(el("elett-xp-tot")){el("elett-xp-tot").textContent=tot.toLocaleString("it-IT");el("elett-xp-sess").textContent=sessXP.toLocaleString("it-IT");}
+  if(el("ctrl-xp-tot")){el("ctrl-xp-tot").textContent=tot.toLocaleString("it-IT");el("ctrl-xp-sess").textContent=sessXP.toLocaleString("it-IT");}
+  if(el("reti-xp-tot")){el("reti-xp-tot").textContent=tot.toLocaleString("it-IT");el("reti-xp-sess").textContent=sessXP.toLocaleString("it-IT");}
+  if(el("tesi-xp-tot")){el("tesi-xp-tot").textContent=tot.toLocaleString("it-IT");}
+  if(el("tesi-ore-tot")){el("tesi-ore-tot").textContent=fmtOre(DB.tesiOre||0);}
+}
+
+function el(id){return document.getElementById(id);}
+function fmtOre(n){if(!n)return'0h';const h=Math.floor(n);const m=Math.round((n-h)*60);return h+'h'+(m?` ${m}min`:'');}
+function fmtTempo(s){if(s<60)return`00:${String(s).padStart(2,'0')}`;const m=Math.floor(s/60);const sec=s%60;if(m<60)return`${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;const h=Math.floor(m/60);return`${h}:${String(m%60).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;}
+function diffLbl(d){return["","Facile","Base","Medio","Difficile","Molto diff."][d]||"";}
+function diffCls(d){return"d"+d;}
+
+function goPage(id,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  el("page-"+id).classList.add("active");
+  if(btn)btn.classList.add("active");
+}
+function goHome(){goPage("home",el("nav-home"));renderHome();}
+
+let homeMat='overview';
+function renderHome(){
+  checkDecay();updateAllBanners();
+  const tabs=[
+    {id:'overview',lbl:'📊 Overview'},{id:'elett',lbl:'⚡ Elettronica'},
+    {id:'ctrl',lbl:'🎛 Controlli'},{id:'reti',lbl:'🌐 Reti'},{id:'tesi',lbl:'📝 Tesi'},
+  ];
+  el("materia-tabs").innerHTML=tabs.map(t=>`<div class="mat-chip ${homeMat===t.id?'active':''}" onclick="setHomeMat('${t.id}')">${t.lbl}</div>`).join("");
+  renderHomeContent();
+}
+function setHomeMat(id){homeMat=id;renderHome();}
+
+function renderHomeContent(){
+  const c=el("home-content");
+  if(homeMat==='overview'){
+    const eSlide=Object.values(DB.elett||{}).reduce((s,d)=>s+(d.slide||0),0);
+    const eDone=ELETT_CAPS.filter(cap=>{const d=DB.elett[cap.id];return d&&d.pdf&&d.slide>=(d.totale||cap.slide);}).length;
+    const ctrlDone=getAllCtrlPdfs().filter(p=>{const d=DB.ctrl[p.id];return d&&d.read;}).length;
+    const retiSlide=Object.values(DB.retiMulti||{}).reduce((s,d)=>s+(d.slide||0),0);
+    const tesiMs=TESI_CAPS.reduce((s,cap)=>s+cap.milestones.filter(m=>DB.tesiMilestones[m.id]).length,0);
+    const tesiMsTot=TESI_CAPS.reduce((s,cap)=>s+cap.milestones.length,0);
+    c.innerHTML=`
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val">${eSlide}</div><div class="stat-lbl">Slide Elett.</div></div>
+        <div class="stat-box"><div class="stat-val">${eDone}/${ELETT_CAPS.length}</div><div class="stat-lbl">Cap. Elett.</div></div>
+        <div class="stat-box"><div class="stat-val">${ctrlDone}/${getAllCtrlPdfs().length}</div><div class="stat-lbl">PDF Controlli</div></div>
+        <div class="stat-box"><div class="stat-val">${retiSlide}</div><div class="stat-lbl">Slide Reti</div></div>
+        <div class="stat-box"><div class="stat-val">${tesiMs}/${tesiMsTot}</div><div class="stat-lbl">Milestone Tesi</div></div>
+        <div class="stat-box"><div class="stat-val">${fmtOre(DB.tesiOre||0)}</div><div class="stat-lbl">Ore Tesi</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Accesso rapido</div>
+        <button class="btn" style="margin-bottom:8px;" onclick="goPage('elett',el('nav-elett'));renderElettLista();">⚡ Vai a Elettronica</button>
+        <button class="btn" style="margin-bottom:8px;background:#c05030;" onclick="goPage('ctrl',el('nav-ctrl'));renderCtrl();">🎛 Vai a Controlli Automatici</button>
+        <button class="btn" style="margin-bottom:8px;background:#1565c0;" onclick="goPage('reti',el('nav-reti'));renderReti();">🌐 Vai a Reti</button>
+        <button class="btn" style="background:#5c2d91;" onclick="goPage('tesi',el('nav-tesi'));renderTesi();">📝 Vai a Tesi</button>
+      </div>`;
+  } else {
+    c.innerHTML=`<div class="card"><div class="card-title">Apri materia</div><button class="btn" onclick="goPage('${homeMat}',el('nav-${homeMat}'));render${homeMat.charAt(0).toUpperCase()+homeMat.slice(1)}();">Apri</button></div>`;
+  }
+}
+
+// ── ELETTRONICA ──
+let filtroElett='tutto';
+let currentElettCapId=null;
+function setFiltroElett(f,btn){filtroElett=f;document.querySelectorAll("#filtro-elett .filtro-chip").forEach(c=>c.classList.remove("active"));btn.classList.add("active");renderElettLista();}
+function getElettState(cap){const d=DB.elett[cap.id]||{};const tot=d.totale||cap.slide;if(d.pdf&&(d.slide||0)>=tot)return'completato';if((d.slide||0)>0||d.pdf)return'in_corso';return'da_fare';}
+function renderElettLista(){
+  let caps=[...ELETT_CAPS];if(filtroElett!=='tutto')caps=caps.filter(c=>getElettState(c)===filtroElett);
+  el("elett-lista").innerHTML=caps.length?caps.map(cap=>{
+    const d=DB.elett[cap.id]||{};const slide=d.slide||0;const tot=d.totale||cap.slide;const pct=Math.round(slide/tot*100);const state=getElettState(cap);const ico=state==='completato'?'✅':state==='in_corso'?'🔵':'⚪';
+    return`<div class="item-row" onclick="openElettCap('${cap.id}')">
+      <div class="item-info">
+        <div class="item-nome">${ico} ${cap.nome}</div>
+        <div class="item-sub"><span class="diff-badge ${diffCls(cap.diff)}">${diffLbl(cap.diff)}</span><span>${xpSlide(cap.diff)} XP/slide</span>${slide>0?`<span>${slide}/${tot} slide</span>`:''}</div>
+        ${slide>0?`<div class="prog-bar"><div class="prog-fill ${pct>=100?'green':''}" style="width:${Math.min(pct,100)}%"></div></div>`:''}
+      </div>
+      <div class="item-right"><span class="item-pct">${slide>0?pct+'%':''}</span><span style="color:#bbb;font-size:18px;">›</span></div>
+    </div>`;
+  }).join(""):'<div class="empty">Nessun capitolo</div>';
+}
+function openElettCap(id){
+  currentElettCapId=id;const cap=ELETT_CAPS.find(c=>c.id===id);
+  el("ec-title").textContent=cap.nome;renderElettCapDetail();goPage("elett-cap",null);
+}
+function renderElettCapDetail(){
+  const cap=ELETT_CAPS.find(c=>c.id===currentElettCapId);
+  if(!DB.elett[cap.id])DB.elett[cap.id]={slide:0,pdf:false,totale:0};
+  const d=DB.elett[cap.id];
+  if(!d.totale||d.totale===0){const input=prompt(`Quante slide ha "${cap.nome}"?`);const n=parseInt(input);if(n&&n>0){d.totale=n;dbSave();}else{d.totale=80;}}
+  const slide=d.slide||0;const tot=d.totale;const pct=tot>0?Math.round(slide/tot*100):0;const xpBonus=cap.diff*50;
+  el("ec-sub").textContent=`Difficoltà ${cap.diff}/5 · ${xpSlide(cap.diff)} XP/slide · Bonus PDF: +${xpBonus} XP`;
+  el("ec-pdf-area").innerHTML=`<div class="pdf-check-row" onclick="toggleElettPdf('${cap.id}')">
+    <div class="pdf-check-info">
+      <div class="pdf-check-nome">${cap.nome}</div>
+      <div class="pdf-check-sub">${tot} slide totali · <span style="color:#1a1a1a;font-weight:600;cursor:pointer;" onclick="ecEditTot('${cap.id}');event.stopPropagation();">✏️ modifica</span></div>
+      ${d.pdf?`<div class="pdf-check-xp">✓ Completato — +${xpBonus} XP</div>`:`<div class="pdf-check-xp">+${xpBonus} XP bonus completamento</div>`}
+    </div>
+    <div class="chk ${d.pdf?'on':''}"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></div>
+  </div>`;
+  el("ec-slide-tracker").innerHTML=buildSlideTracker(slide,tot,pct,`ecStep`,`ecEditTot`,`'${cap.id}'`);
+}
+function toggleElettPdf(capId){
+  const cap=ELETT_CAPS.find(c=>c.id===capId);if(!DB.elett[capId])DB.elett[capId]={slide:0,pdf:false};
+  const d=DB.elett[capId];
+  if(d.pdf){d.pdf=false;removeXP(cap.diff*50);dbSave();}else{d.pdf=true;dbSave();addXP(cap.diff*50,"PDF completato! 🎉");}
+  renderElettCapDetail();renderElettLista();
+}
+function buildSlideTracker(slide,tot,pct,stepFn,editFn,idArg){
+  return`<div class="slide-tracker">
+    <div class="prog-label"><span>${slide} / ${tot} slide</span><span style="font-weight:600;">${pct}%</span></div>
+    <div class="prog-bar" style="height:7px;margin-bottom:0;"><div class="prog-fill ${pct>=100?'green':''}" style="width:${Math.min(pct,100)}%"></div></div>
+    <div class="slide-tracker-nums">
+      <span class="slide-big">${slide}</span><span class="slide-sep">/</span>
+      <span class="slide-tot" onclick="${editFn}(${idArg})">${tot}</span>
+    </div>
+    <div class="slide-stepper">
+      <button class="step-btn neg" onclick="${stepFn}(${idArg},-5)">−5</button>
+      <button class="step-btn neg" onclick="${stepFn}(${idArg},-1)">−1</button>
+      <button class="step-btn" onclick="${stepFn}(${idArg},1)">+1</button>
+      <button class="step-btn" onclick="${stepFn}(${idArg},5)">+5</button>
+      <button class="step-btn" onclick="${stepFn}(${idArg},10)">+10</button>
+      <button class="step-btn pos-big" onclick="${stepFn}(${idArg},25)">+25</button>
+    </div>
+    <div style="text-align:center;margin-top:10px;">
+      <button class="btn-sm" onclick="${stepFn}(${idArg},'all')" style="margin-right:6px;">✓ Tutte</button>
+      <button class="btn-sm" onclick="${stepFn}(${idArg},'reset')" style="color:#c55;border-color:#fcc;">↺ Reset</button>
+    </div>
+  </div>`;
+}
+function ecStep(capId,n){
+  const cap=ELETT_CAPS.find(c=>c.id===capId);if(!DB.elett[capId])DB.elett[capId]={slide:0,pdf:false,totale:cap.slide};
+  const d=DB.elett[capId];const tot=d.totale||cap.slide;const prev=d.slide||0;
+  if(n==='reset'){const lost=prev*xpSlide(cap.diff);d.slide=0;removeXP(lost);dbSave();renderElettCapDetail();renderElettLista();showToast("Resettato");return;}
+  if(n==='all'){const nuove=Math.max(0,tot-prev);d.slide=tot;dbSave();if(nuove>0)addXP(nuove*xpSlide(cap.diff),`${nuove} slide`);else showToast("Già al massimo!");renderElettCapDetail();renderElettLista();return;}
+  const nuoveTot=Math.max(0,Math.min(tot,prev+n));const delta=nuoveTot-prev;d.slide=nuoveTot;
+  if(delta>0){dbSave();addXP(delta*xpSlide(cap.diff),`+${delta} slide ⚡`);}else if(delta<0){removeXP(Math.abs(delta)*xpSlide(cap.diff));dbSave();}
+  renderElettCapDetail();renderElettLista();
+}
+function ecEditTot(capId){
+  const cap=ELETT_CAPS.find(c=>c.id===capId);if(!DB.elett[capId])DB.elett[capId]={slide:0,pdf:false,totale:cap.slide};
+  const d=DB.elett[capId];const input=prompt(`Quante slide? (attuale: ${d.totale||cap.slide})`);if(!input)return;
+  const n=parseInt(input);if(!n||n<1){showToast("Numero non valido");return;}
+  if((d.slide||0)>n){const lost=(d.slide-n)*xpSlide(cap.diff);d.slide=n;removeXP(lost);}
+  d.totale=n;dbSave();renderElettCapDetail();renderElettLista();showToast(`Totale: ${n} slide`);
+}
+
+// ── CONTROLLI ──
+let currentCtrlEsId=null;
+function getAllCtrlPdfs(){return[...CTRL_SEZIONI,...(DB.ctrlSezioniExtra||[])].flatMap(s=>s.pdf);}
+function renderCtrl(){
+  const sezioni=[...CTRL_SEZIONI,...(DB.ctrlSezioniExtra||[])];
+  el("ctrl-content").innerHTML=sezioni.map(sez=>{
+    const done=sez.pdf.filter(p=>{const d=DB.ctrl[p.id];return d&&d.read;}).length;
+    const esDone=sez.pdf.filter(p=>{const d=DB.ctrl[p.id];return d&&d.esDone;}).length;
+    const pct=sez.pdf.length?Math.round(done/sez.pdf.length*100):0;
+    const open=DB._ctrlOpen&&DB._ctrlOpen[sez.id];
+    return`<div class="card" style="padding:0;overflow:hidden;">
+      <div class="section-hdr" style="padding:14px 15px;" onclick="toggleCtrlSez('${sez.id}')">
+        <div>
+          <div class="section-hdr-nome">${sez.nome}</div>
+          <div class="section-hdr-sub">${done}/${sez.pdf.length} PDF · ${esDone}/${sez.pdf.length} esercizi</div>
+          ${done>0?`<div class="prog-bar" style="margin-top:6px;"><div class="prog-fill ${pct===100?'green':''}" style="width:${pct}%"></div></div>`:''}
+        </div>
+        <span class="section-arrow ${open?'open':''}">›</span>
+      </div>
+      <div class="section-body" style="max-height:${open?'2000px':'0'};">
+        <div style="padding:0 15px 14px;">
+          ${sez.pdf.map(p=>{
+            const d=DB.ctrl[p.id]||{};const xpPdf=xpPdfCtrl(p.diff,p.stimaMin);const xpEs=xpEsDone(p.diff,p.stimaMin);
+            return`<div class="pdf-check-row" onclick="openCtrlPdf('${sez.id}','${p.id}')">
+              <div class="pdf-check-info">
+                <div class="pdf-check-nome">${p.nome}</div>
+                <div class="pdf-check-sub"><span class="diff-badge ${diffCls(p.diff)}">${diffLbl(p.diff)}</span> ~${p.stimaMin} min</div>
+                <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;">
+                  ${d.read?`<span class="tag-green" style="font-size:10px;">✓ PDF +${xpPdf} XP</span>`:`<span style="font-size:10px;color:#888;">+${xpPdf} XP lettura</span>`}
+                  ${d.esDone?`<span class="tag-green" style="font-size:10px;">✓ Es. +${xpEs} XP</span>`:`<span style="font-size:10px;color:#888;">+${xpEs} XP esercizi</span>`}
+                  ${d.tempoSec>0?`<span style="font-size:10px;color:#bbb;">${fmtTempo(d.tempoSec)}</span>`:''}
+                </div>
+              </div>
+              <span style="color:#bbb;font-size:18px;margin-left:8px;">›</span>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+function toggleCtrlSez(id){if(!DB._ctrlOpen)DB._ctrlOpen={};DB._ctrlOpen[id]=!DB._ctrlOpen[id];renderCtrl();}
+function openCtrlPdf(sezId,pdfId){
+  currentCtrlEsId=pdfId;
+  const sezioni=[...CTRL_SEZIONI,...(DB.ctrlSezioniExtra||[])];
+  const sez=sezioni.find(s=>s.id===sezId);const p=sez.pdf.find(p=>p.id===pdfId);const d=DB.ctrl[pdfId]||{};
+  const xpPdf=xpPdfCtrl(p.diff,p.stimaMin);const xpEs=xpEsDone(p.diff,p.stimaMin);
+  el("ces-title").textContent=`${sez.nome} — ${p.nome}`;
+  el("ces-sub").textContent=`Difficoltà ${p.diff}/5 · ~${p.stimaMin} min · +${xpPdf}+${xpEs} XP`;
+  el("ces-pdf-area").innerHTML=`<div class="pdf-check-row" onclick="toggleCtrlRead('${sezId}','${pdfId}',${p.diff},${p.stimaMin})">
+    <div class="pdf-check-info">
+      <div class="pdf-check-nome">Leggi PDF — ${p.nome}</div>
+      ${d.read?`<div class="pdf-check-xp">✓ Letto — +${xpPdf} XP</div>`:`<div class="pdf-check-xp">+${xpPdf} XP al completamento</div>`}
+    </div>
+    <div class="chk ${d.read?'on':''}"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></div>
+  </div>`;
+  el("ces-es-lista").innerHTML=`<div style="font-size:13px;color:#555;line-height:1.6;margin-bottom:10px;">
+    ${d.esDone?`<span class="tag-green">✓ Completati — +${xpEs} XP</span>`:`<span style="color:#888;">+${xpEs} XP al completamento</span>`}
+    ${d.tempoSec>0?`<div style="font-size:11px;color:#bbb;margin-top:4px;">Ultimo: ${fmtTempo(d.tempoSec)}</div>`:''}
+  </div>
+  ${d.esDone?`<button class="btn-sm" onclick="resetCtrlEs('${sezId}','${pdfId}',${p.diff},${p.stimaMin})" style="color:#c55;border-color:#fcc;">↺ Resetta esercizi</button>`:''}`;
+  goPage("ctrl-es",null);
+}
+function toggleCtrlRead(sezId,pdfId,diff,stimaMin){
+  if(!DB.ctrl[pdfId])DB.ctrl[pdfId]={read:false,esDone:false,tempoSec:0};
+  const d=DB.ctrl[pdfId];
+  if(d.read){d.read=false;removeXP(xpPdfCtrl(diff,stimaMin));dbSave();}else{d.read=true;dbSave();addXP(xpPdfCtrl(diff,stimaMin),"PDF Controlli letto 📖");}
+  openCtrlPdf(sezId,pdfId);
+}
+function resetCtrlEs(sezId,pdfId,diff,stimaMin){
+  if(!DB.ctrl[pdfId])return;DB.ctrl[pdfId].esDone=false;removeXP(xpEsDone(diff,stimaMin));dbSave();
+  openCtrlPdf(sezId,pdfId);renderCtrl();
+}
+function addCtrlSezione(){
+  const nome=prompt("Nome della nuova sezione:");if(!nome)return;
+  if(!DB.ctrlSezioniExtra)DB.ctrlSezioniExtra=[];
+  DB.ctrlSezioniExtra.push({id:'csx'+Date.now(),nome,pdf:[]});dbSave();renderCtrl();showToast("Sezione aggiunta!");
+}
+
+// ── RETI ──
+let currentRetiLezId=null;
+function renderReti(){
+  const multiDone=RETI_MULTI.filter(l=>{const d=DB.retiMulti[l.id]||{};const tot=d.totale||80;return d.pdf&&(d.slide||0)>=tot;}).length;
+  const multiSlide=Object.values(DB.retiMulti||{}).reduce((s,d)=>s+(d.slide||0),0);
+  const cDone=RETI_C_ESERCIZI.filter(e=>(DB.retiC[e.id]||{}).done).length;
+  const teorPag=DB.retiTeoriaPages||0;const teorSlide=DB.retiTeoriaSlide||0;
+  el("reti-content").innerHTML=`
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div class="section-hdr" style="padding:14px 15px;" onclick="toggleRetiSez('multi')">
+        <div>
+          <div class="section-hdr-nome">📡 Parte 1 — Multimedia</div>
+          <div class="section-hdr-sub">${multiDone}/${RETI_MULTI.length} lezioni · ${multiSlide} slide</div>
+          ${multiSlide>0?`<div class="prog-bar" style="margin-top:6px;"><div class="prog-fill" style="width:${Math.round(multiSlide/(RETI_MULTI.length*80)*100)}%"></div></div>`:''}
+        </div>
+        <span class="section-arrow ${DB._retiOpen&&DB._retiOpen['multi']?'open':''}">›</span>
+      </div>
+      <div class="section-body" style="max-height:${DB._retiOpen&&DB._retiOpen['multi']?'2000px':'0'};">
+        <div style="padding:0 15px 14px;">
+          ${RETI_MULTI.map(l=>{
+            const d=DB.retiMulti[l.id]||{};const tot=d.totale||80;const pct=Math.round((d.slide||0)/tot*100);const done=d.pdf&&(d.slide||0)>=tot;
+            return`<div class="item-row" onclick="openRetiLez('${l.id}')">
+              <div class="item-info">
+                <div class="item-nome">${done?'✅':'⚪'} ${l.nome}</div>
+                <div class="item-sub"><span class="diff-badge d2">Base</span>${(d.slide||0)>0?`${d.slide||0}/${tot} slide`:''}</div>
+                ${(d.slide||0)>0?`<div class="prog-bar"><div class="prog-fill ${done?'green':''}" style="width:${Math.min(pct,100)}%"></div></div>`:''}
+              </div>
+              <div class="item-right"><span class="item-pct">${(d.slide||0)>0?pct+'%':''}</span><span style="color:#bbb;font-size:18px;">›</span></div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div class="section-hdr" style="padding:14px 15px;" onclick="toggleRetiSez('c')">
+        <div>
+          <div class="section-hdr-nome">💻 Parte 2 — Programmazione C</div>
+          <div class="section-hdr-sub">${cDone}/${RETI_C_ESERCIZI.length} esercizi completati</div>
+          ${cDone>0?`<div class="prog-bar" style="margin-top:6px;"><div class="prog-fill ${cDone===RETI_C_ESERCIZI.length?'green':''}" style="width:${Math.round(cDone/RETI_C_ESERCIZI.length*100)}%"></div></div>`:''}
+        </div>
+        <span class="section-arrow ${DB._retiOpen&&DB._retiOpen['c']?'open':''}">›</span>
+      </div>
+      <div class="section-body" style="max-height:${DB._retiOpen&&DB._retiOpen['c']?'2000px':'0'};">
+        <div style="padding:0 15px 14px;">
+          ${RETI_C_ESERCIZI.map(es=>{
+            const d=DB.retiC[es.id]||{};const xpEs=xpEsDone(es.diff,es.stimaMin);
+            return`<div class="item-row" style="cursor:default;">
+              <div class="item-info">
+                <div class="item-nome">${d.done?'✅':'⬜'} ${es.nome}</div>
+                <div class="item-sub"><span class="diff-badge ${diffCls(es.diff)}">${diffLbl(es.diff)}</span> ~${es.stimaMin} min · +${xpEs} XP${d.tempoSec>0?` · 🕐 ${fmtTempo(d.tempoSec)}`:''}</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button class="btn-sm" onclick="apriTimer('${es.id}','retiC')" style="font-size:11px;">▶ Timer</button>
+                ${d.done?`<button class="btn-del" onclick="resetRetiC('${es.id}',${es.diff},${es.stimaMin})">↺</button>`:''}
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📚 Parte 3 — Teoria non frequentanti</div>
+      <div style="font-size:12px;color:#888;margin-bottom:12px;line-height:1.6;">600 slide libro + 33 pagine riassunto.<br><strong style="color:#1a1a1a;">${xpTeoriaPage()} XP/pagina · 8 XP/slide libro</strong></div>
+      <div style="margin-bottom:16px;">
+        <div style="font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">📄 Riassunto — pagine integrate</div>
+        <div class="prog-label"><span>${teorPag}/33 pagine</span><span style="font-weight:600;">${Math.round(teorPag/33*100)}%</span></div>
+        <div class="prog-bar" style="height:7px;"><div class="prog-fill ${teorPag>=33?'green':''}" style="width:${Math.round(Math.min(teorPag/33*100,100))}%"></div></div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+          <button class="step-btn neg" onclick="addTeoriaPag(-1)" style="min-width:44px;">−1</button>
+          <button class="step-btn" onclick="addTeoriaPag(1)" style="min-width:44px;">+1</button>
+          <button class="step-btn" onclick="addTeoriaPag(3)" style="min-width:44px;">+3</button>
+          <button class="step-btn pos-big" onclick="addTeoriaPag(5)" style="min-width:60px;">+5</button>
+          <button class="btn-sm" onclick="addTeoriaPag('reset')" style="color:#c55;border-color:#fcc;">↺</button>
+        </div>
+      </div>
+      <div style="border-top:1px solid #f0f0eb;padding-top:14px;">
+        <div style="font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">📖 Slide libro</div>
+        <div class="prog-label"><span>${teorSlide}/600 slide</span><span style="font-weight:600;">${Math.round(teorSlide/600*100)}%</span></div>
+        <div class="prog-bar" style="height:7px;"><div class="prog-fill ${teorSlide>=600?'green':''}" style="width:${Math.round(Math.min(teorSlide/600*100,100))}%"></div></div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+          <button class="step-btn neg" onclick="addTeoriaSlide(-5)" style="min-width:44px;">−5</button>
+          <button class="step-btn neg" onclick="addTeoriaSlide(-1)" style="min-width:44px;">−1</button>
+          <button class="step-btn" onclick="addTeoriaSlide(1)" style="min-width:44px;">+1</button>
+          <button class="step-btn" onclick="addTeoriaSlide(10)" style="min-width:44px;">+10</button>
+          <button class="step-btn pos-big" onclick="addTeoriaSlide(25)" style="min-width:60px;">+25</button>
+          <button class="btn-sm" onclick="addTeoriaSlide('reset')" style="color:#c55;border-color:#fcc;">↺</button>
+        </div>
+      </div>
+    </div>`;
+}
+function toggleRetiSez(id){if(!DB._retiOpen)DB._retiOpen={};DB._retiOpen[id]=!DB._retiOpen[id];renderReti();}
+function openRetiLez(id){currentRetiLezId=id;const lez=RETI_MULTI.find(l=>l.id===id);el("rl-title").textContent=lez.nome;el("rl-sub").textContent=`Difficoltà base · ${xpSlide(lez.diff)} XP/slide`;renderRetiLezDetail();goPage("reti-lez",null);}
+function renderRetiLezDetail(){
+  const lez=RETI_MULTI.find(l=>l.id===currentRetiLezId);
+  if(!DB.retiMulti[lez.id])DB.retiMulti[lez.id]={slide:0,pdf:false,totale:0};
+  const d=DB.retiMulti[lez.id];
+  if(!d.totale||d.totale===0){const input=prompt(`Quante slide ha "${lez.nome}"?`);const n=parseInt(input);if(n&&n>0){d.totale=n;dbSave();}else{d.totale=80;}}
+  const slide=d.slide||0;const tot=d.totale;const pct=tot>0?Math.round(slide/tot*100):0;const xpB=lez.diff*50;
+  el("rl-pdf-area").innerHTML=`<div class="pdf-check-row" onclick="toggleRetiPdf('${lez.id}')">
+    <div class="pdf-check-info">
+      <div class="pdf-check-nome">${lez.nome}</div>
+      <div class="pdf-check-sub">${tot} slide · <span style="color:#1a1a1a;font-weight:600;cursor:pointer;" onclick="rlEditTot('${lez.id}');event.stopPropagation();">✏️ modifica</span></div>
+      ${d.pdf?`<div class="pdf-check-xp">✓ Completato — +${xpB} XP</div>`:`<div class="pdf-check-xp">+${xpB} XP bonus</div>`}
+    </div>
+    <div class="chk ${d.pdf?'on':''}"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></div>
+  </div>`;
+  el("rl-slide-tracker").innerHTML=buildSlideTracker(slide,tot,pct,`rlStep`,`rlEditTot`,`'${lez.id}'`);
+}
+function toggleRetiPdf(lezId){
+  const lez=RETI_MULTI.find(l=>l.id===lezId);if(!DB.retiMulti[lezId])DB.retiMulti[lezId]={slide:0,pdf:false,totale:lez.slide};
+  const d=DB.retiMulti[lezId];
+  if(d.pdf){d.pdf=false;removeXP(lez.diff*50);dbSave();renderRetiLezDetail();}else{d.pdf=true;dbSave();addXP(lez.diff*50,"PDF Reti completato! 🌐");renderRetiLezDetail();}
+}
+function rlStep(lezId,n){
+  const lez=RETI_MULTI.find(l=>l.id===lezId);if(!DB.retiMulti[lezId])DB.retiMulti[lezId]={slide:0,pdf:false,totale:lez.slide};
+  const d=DB.retiMulti[lezId];const tot=d.totale||lez.slide;const prev=d.slide||0;
+  if(n==='reset'){const lost=prev*xpSlide(lez.diff);d.slide=0;d.pdf=false;removeXP(lost);dbSave();renderRetiLezDetail();renderReti();showToast("Resettato");return;}
+  if(n==='all'){const nuove=Math.max(0,tot-prev);d.slide=tot;dbSave();if(nuove>0)addXP(nuove*xpSlide(lez.diff),`${nuove} slide Reti`);else showToast("Già al massimo!");renderRetiLezDetail();renderReti();return;}
+  const nuoveTot=Math.max(0,Math.min(tot,prev+n));const delta=nuoveTot-prev;d.slide=nuoveTot;
+  if(delta>0){dbSave();addXP(delta*xpSlide(lez.diff),`+${delta} slide 🌐`);}else if(delta<0){removeXP(Math.abs(delta)*xpSlide(lez.diff));dbSave();}
+  renderRetiLezDetail();renderReti();
+}
+function rlEditTot(lezId){
+  const lez=RETI_MULTI.find(l=>l.id===lezId);if(!DB.retiMulti[lezId])DB.retiMulti[lezId]={slide:0,pdf:false,totale:lez.slide};
+  const d=DB.retiMulti[lezId];const input=prompt(`Quante slide? (attuale: ${d.totale||lez.slide})`);if(!input)return;
+  const n=parseInt(input);if(!n||n<1){showToast("Numero non valido");return;}
+  if((d.slide||0)>n){const lost=(d.slide-n)*xpSlide(lez.diff);d.slide=n;removeXP(lost);}
+  d.totale=n;dbSave();renderRetiLezDetail();renderReti();showToast(`${n} slide`);
+}
+function addTeoriaPag(n){
+  if(n==='reset'){const lost=(DB.retiTeoriaPages||0)*xpTeoriaPage();DB.retiTeoriaPages=0;removeXP(lost);dbSave();renderReti();showToast("Reset");return;}
+  const nuoveTot=Math.max(0,Math.min(33,(DB.retiTeoriaPages||0)+n));const delta=nuoveTot-(DB.retiTeoriaPages||0);
+  DB.retiTeoriaPages=nuoveTot;
+  if(delta>0){dbSave();addXP(delta*xpTeoriaPage(),`${delta} pag. teoria 📚`);}else if(delta<0){removeXP(Math.abs(delta)*xpTeoriaPage());dbSave();}
+  renderReti();
+}
+function addTeoriaSlide(n){
+  const XP=8;if(n==='reset'){const lost=(DB.retiTeoriaSlide||0)*XP;DB.retiTeoriaSlide=0;removeXP(lost);dbSave();renderReti();showToast("Reset");return;}
+  const prev=DB.retiTeoriaSlide||0;const nuoveTot=Math.max(0,Math.min(600,prev+n));const delta=nuoveTot-prev;
+  DB.retiTeoriaSlide=nuoveTot;
+  if(delta>0){dbSave();addXP(delta*XP,`+${delta} slide libro 📖`);}else if(delta<0){removeXP(Math.abs(delta)*XP);dbSave();}
+  renderReti();
+}
+function resetRetiC(esId,diff,stimaMin){if(!DB.retiC[esId])return;DB.retiC[esId].done=false;removeXP(xpEsDone(diff,stimaMin));dbSave();renderReti();}
+
+// ── TESI ──
+function renderTesi(){
+  el("tesi-ore-tot").textContent=fmtOre(DB.tesiOre||0);
+  el("tesi-xp-tot").textContent=(DB.xpTot||0).toLocaleString("it-IT");
+  const tesiMsTot=TESI_CAPS.reduce((s,c)=>s+c.milestones.length,0);
+  const tesiMsDone=TESI_CAPS.reduce((s,c)=>s+c.milestones.filter(m=>DB.tesiMilestones[m.id]).length,0);
+  const pctTot=Math.round(tesiMsDone/tesiMsTot*100);
+  el("tesi-content").innerHTML=`
+    <div class="card" style="background:#f5f0fc;border-color:#d4b8f0;">
+      <div class="prog-label"><span style="font-weight:600;color:#5c2d91;">Avanzamento tesi</span><span style="font-weight:700;color:#5c2d91;">${tesiMsDone}/${tesiMsTot} — ${pctTot}%</span></div>
+      <div class="prog-bar" style="height:8px;background:#e4d4f8;"><div class="prog-fill" style="width:${pctTot}%;background:#5c2d91;"></div></div>
+    </div>
+    ${TESI_CAPS.map(cap=>{
+      const done=cap.milestones.filter(m=>DB.tesiMilestones[m.id]).length;
+      const tot=cap.milestones.length;const pct=Math.round(done/tot*100);
+      return`<div class="tesi-cap">
+        <div class="tesi-cap-header">
+          <div class="tesi-cap-nome">${cap.nome}</div>
+          <div class="tesi-cap-pts">${done}/${tot}</div>
+        </div>
+        <div class="prog-bar"><div class="prog-fill ${pct===100?'green':''}" style="width:${pct}%"></div></div>
+        <div style="margin-top:9px;">
+          ${cap.milestones.map(m=>{
+            const isDone=DB.tesiMilestones[m.id];
+            return`<div class="tesi-milestone" onclick="toggleMilestone('${m.id}')">
+              <div class="chk ${isDone?'on':''}"><svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3"/></svg></div>
+              <div class="tesi-milestone-nome ${isDone?'tesi-milestone-done':''}">${m.nome}</div>
+              ${isDone?'':`<span style="font-size:10.5px;color:#bbb;">+${xpMilestone()} XP</span>`}
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+    }).join("")}
+    <div class="card">
+      <div class="card-title">🕐 Sessioni di lavoro</div>
+      ${(DB.tesiSessOre||[]).length===0?'<div class="empty">Nessuna sessione</div>':
+        [...(DB.tesiSessOre||[])].reverse().slice(0,8).map(s=>`
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f5f5f0;">
+            <div><div style="font-size:13px;font-weight:500;">${fmtOre(s.ore)}</div>${s.note?`<div style="font-size:11px;color:#888;margin-top:2px;">${s.note}</div>`:''}</div>
+            <div style="font-size:11px;color:#bbb;">${new Date(s.ts).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</div>
+          </div>`).join("")}
+      <button class="btn" style="margin-top:12px;background:#5c2d91;" onclick="document.getElementById('modal-ore').classList.remove('hidden')">+ Aggiungi sessione</button>
+    </div>`;
+}
+function toggleMilestone(msId){
+  const isDone=DB.tesiMilestones[msId];
+  if(isDone){DB.tesiMilestones[msId]=false;removeXP(xpMilestone());dbSave();}else{DB.tesiMilestones[msId]=true;dbSave();addXP(xpMilestone(),"Milestone tesi! 📝");}
+  renderTesi();
+}
+function salvaOreTesi(){
+  const ore=parseFloat(el("ore-input").value);if(!ore||ore<=0){showToast("Inserisci ore valide");return;}
+  const nota=el("ore-note").value.trim();
+  DB.tesiOre=(DB.tesiOre||0)+ore;if(!DB.tesiSessOre)DB.tesiSessOre=[];
+  DB.tesiSessOre.push({ts:Date.now(),ore,note:nota});if(DB.tesiSessOre.length>50)DB.tesiSessOre.shift();
+  dbSave();addXP(xpOreTesi(ore),`${fmtOre(ore)} di tesi 📝`);
+  el("ore-input").value="";el("ore-note").value="";
+  document.getElementById("modal-ore").classList.add("hidden");renderTesi();
+}
+
+// ── TIMER ──
+let timerSec=0,timerRunning=false,timerInterval=null;
+let timerCtx={esId:null,tipo:null,diff:null,stimaMin:null};
+function apriTimer(esId,tipo){
+  timerSec=0;timerRunning=false;clearInterval(timerInterval);
+  let nome='',diff=3,stimaMin=30;
+  if(tipo==='ctrl'){const p=getAllCtrlPdfs().find(p=>p.id===esId);if(p){nome=p.nome;diff=p.diff;stimaMin=p.stimaMin;}}
+  else if(tipo==='retiC'){const es=RETI_C_ESERCIZI.find(e=>e.id===esId);if(es){nome=es.nome;diff=es.diff;stimaMin=es.stimaMin;}}
+  timerCtx={esId,tipo,diff,stimaMin};
+  el("mt-nome").textContent=nome;el("mt-target").textContent=`~${stimaMin} min · +${xpEsDone(diff,stimaMin)} XP`;
+  el("mt-display").textContent="00:00";el("mt-display").className="timer-big";
+  el("mt-toggle-btn").textContent="▶ Avvia";el("mt-toggle-btn").style.background="#1a1a1a";
+  el("mt-xp-preview").textContent=`Difficoltà ${diff}/5`;
+  document.getElementById("modal-timer").classList.remove("hidden");
+}
+function timerToggle(){
+  if(!timerRunning){timerRunning=true;el("mt-toggle-btn").textContent="⏸ Pausa";el("mt-toggle-btn").style.background="#888";el("mt-display").className="timer-big running";timerInterval=setInterval(()=>{timerSec++;el("mt-display").textContent=fmtTempo(timerSec);},1000);}
+  else{timerRunning=false;clearInterval(timerInterval);el("mt-toggle-btn").textContent="▶ Riprendi";el("mt-toggle-btn").style.background="#1a1a1a";el("mt-display").className="timer-big";}
+}
+function timerReset(){clearInterval(timerInterval);timerRunning=false;timerSec=0;el("mt-display").textContent="00:00";el("mt-display").className="timer-big";el("mt-toggle-btn").textContent="▶ Avvia";el("mt-toggle-btn").style.background="#1a1a1a";}
+function closeTimerModal(){clearInterval(timerInterval);timerRunning=false;document.getElementById("modal-timer").classList.add("hidden");}
+document.getElementById("modal-timer").addEventListener("click",e=>{if(e.target===document.getElementById("modal-timer"))closeTimerModal();});
+function segnaTimerDone(){
+  clearInterval(timerInterval);timerRunning=false;
+  const {esId,tipo,diff,stimaMin}=timerCtx;const xp=xpEsDone(diff,stimaMin);
+  if(tipo==='ctrl'){
+    if(!DB.ctrl[esId])DB.ctrl[esId]={read:false,esDone:false,tempoSec:0};
+    const eraFatto=DB.ctrl[esId].esDone;DB.ctrl[esId].esDone=true;DB.ctrl[esId].tempoSec=timerSec;dbSave();closeTimerModal();
+    if(!eraFatto)addXP(xp,"Esercizi Controlli! 🎛");else showToast(`Rifatto! ${fmtTempo(timerSec)}`);
+    renderCtrl();
+    const sezioni=[...CTRL_SEZIONI,...(DB.ctrlSezioniExtra||[])];
+    const sez=sezioni.find(s=>s.pdf.some(p=>p.id===esId));if(sez)openCtrlPdf(sez.id,esId);
+  } else if(tipo==='retiC'){
+    if(!DB.retiC[esId])DB.retiC[esId]={done:false,tempoSec:0};
+    const eraFatto=DB.retiC[esId].done;DB.retiC[esId].done=true;DB.retiC[esId].tempoSec=timerSec;dbSave();closeTimerModal();
+    if(!eraFatto)addXP(xp,"Esercizio C! 💻");else showToast(`Rifatto! ${fmtTempo(timerSec)}`);
+    renderReti();
+  }
+}
+
+// ── PROGRESSI ──
+function renderProgressi(){
+  const pts=DB.xpTot||0;const lv=getLv(pts);const lvIdx=LIVELLI.indexOf(lv);
+  const pct=lv.next<Infinity?Math.min(100,Math.round((pts-lv.min)/(lv.next-lv.min)*100)):100;
+  const nextLv=LIVELLI[lvIdx+1];
+  const eSlide=Object.values(DB.elett||{}).reduce((s,d)=>s+(d.slide||0),0);
+  const ePdf=ELETT_CAPS.filter(c=>(DB.elett[c.id]||{}).pdf).length;
+  const ctrlRead=getAllCtrlPdfs().filter(p=>(DB.ctrl[p.id]||{}).read).length;
+  const ctrlEs=getAllCtrlPdfs().filter(p=>(DB.ctrl[p.id]||{}).esDone).length;
+  const rSlide=Object.values(DB.retiMulti||{}).reduce((s,d)=>s+(d.slide||0),0);
+  const rC=RETI_C_ESERCIZI.filter(e=>(DB.retiC[e.id]||{}).done).length;
+  const tMs=TESI_CAPS.reduce((s,c)=>s+c.milestones.filter(m=>DB.tesiMilestones[m.id]).length,0);
+  const tMsTot=TESI_CAPS.reduce((s,c)=>s+c.milestones.length,0);
+  const lvList=LIVELLI.slice(Math.max(0,lvIdx-1),Math.min(LIVELLI.length,lvIdx+4)).map(l=>{
+    const iC=l===lv,iP=LIVELLI.indexOf(l)<lvIdx;
+    return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0eb;opacity:${iP?.5:1}">
+      <span style="font-size:18px;width:26px;text-align:center;">${l.emoji}</span>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:${iC?'600':'400'};color:${iC?'#1a1a1a':'#666'};">${l.nome}${iC?' <span style="font-size:10px;background:#1a1a1a;color:#fff;padding:1px 6px;border-radius:10px;vertical-align:middle;margin-left:4px;">ora</span>':''}</div><div style="font-size:11px;color:#bbb;">${l.min.toLocaleString("it-IT")} XP</div></div>
+    </div>`;
+  }).join("");
+  el("prog-content").innerHTML=`
+    <div class="lv-card" style="background:${lv.color};">
+      <div class="lv-emoji">${lv.emoji}</div><div class="lv-nome">${lv.nome}</div>
+      <div class="lv-pts">${pts.toLocaleString("it-IT")}</div><div class="lv-sub">XP totali</div>
+      ${nextLv?`<div class="lv-next">${pct}% verso ${nextLv.nome} ${nextLv.emoji} · mancano ${(lv.next-pts).toLocaleString("it-IT")} XP</div>
+      <div class="lv-bar-bg" style="background:rgba(0,0,0,.25);"><div class="lv-bar-fill" style="width:${pct}%;"></div></div>`:`<div class="lv-next">Livello massimo 🧠</div>`}
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val">${eSlide}</div><div class="stat-lbl">Slide Elett.</div></div>
+      <div class="stat-box"><div class="stat-val">${ePdf}/${ELETT_CAPS.length}</div><div class="stat-lbl">PDF Elett.</div></div>
+      <div class="stat-box"><div class="stat-val">${ctrlRead}</div><div class="stat-lbl">PDF Ctrl letti</div></div>
+      <div class="stat-box"><div class="stat-val">${ctrlEs}</div><div class="stat-lbl">Es. Ctrl fatti</div></div>
+      <div class="stat-box"><div class="stat-val">${rSlide}</div><div class="stat-lbl">Slide Reti</div></div>
+      <div class="stat-box"><div class="stat-val">${rC}/${RETI_C_ESERCIZI.length}</div><div class="stat-lbl">Es. C</div></div>
+      <div class="stat-box"><div class="stat-val">${DB.retiTeoriaPages||0}/33</div><div class="stat-lbl">Pag. Teoria</div></div>
+      <div class="stat-box"><div class="stat-val">${tMs}/${tMsTot}</div><div class="stat-lbl">Milestone Tesi</div></div>
+      <div class="stat-box" style="grid-column:span 2;"><div class="stat-val">${fmtOre(DB.tesiOre||0)}</div><div class="stat-lbl">Ore tesi</div></div>
+    </div>
+    <div class="card"><div class="card-title">Percorso livelli</div>${lvList}</div>
+    <div class="card"><div class="card-title">🔥 Streak</div>
+      <div style="font-size:14px;font-weight:500;margin-bottom:6px;">${DB.streak||0} giorni consecutivi</div>
+      <div class="streak-bar">${Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);d.setHours(0,0,0,0);const ts=d.getTime();const isToday=i===6;const has=(DB.streakDays||[]).includes(ts);const days=["Dom","Lun","Mar","Mer","Gio","Ven","Sab"][d.getDay()];return`<div class="streak-day ${isToday&&has?'today':has?'done':''}">${days}</div>`;}).join("")}</div>
+    </div>`;
+}
+
+// ── TOAST ──
+function showToast(msg){const t=el("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800);}
+
+// ── INIT ──
+renderHome();updateAllBanners();
+</script>
+</body>
+</html>
